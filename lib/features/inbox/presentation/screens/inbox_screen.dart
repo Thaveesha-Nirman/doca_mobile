@@ -124,6 +124,7 @@ class _InboxScreenState extends State<InboxScreen> {
           builder: (_) => ChatScreen(
             conversationId: refId,
             otherAlias: n.actorAlias,
+            otherUid: n.actorUid,
           ),
         ),
       );
@@ -176,6 +177,7 @@ class _InboxScreenState extends State<InboxScreen> {
             builder: (_) => ChatScreen(
               conversationId: res['conversationId'].toString(),
               otherAlias: notif.actorAlias,
+              otherUid: notif.actorUid,
             ),
           ),
         );
@@ -473,6 +475,7 @@ class _InboxScreenState extends State<InboxScreen> {
                 builder: (_) => ChatScreen(
                   conversationId: convo.id,
                   otherAlias: convo.otherAlias,
+                  otherUid: convo.otherUid,
                 ),
               ),
             );

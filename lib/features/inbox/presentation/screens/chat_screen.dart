@@ -12,17 +12,20 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/chat_file_helper.dart';
+import '../../../auth/presentation/screens/public_profile_screen.dart';
 import '../../../home/presentation/widgets/full_screen_photo_viewer.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({
     required this.conversationId,
     required this.otherAlias,
+    this.otherUid,
     super.key,
   });
 
   final String conversationId;
   final String otherAlias;
+  final String? otherUid;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -35,6 +38,7 @@ class _ChatScreenState extends State<ChatScreen> {
   final _scrollController = ScrollController();
   final _inputFocusNode = FocusNode();
   final _imagePicker = ImagePicker();
+  final Map<String, Uint8List> _imageCache = {};
 
   Timer? _pollTimer;
   List<ChatMessage> _messages = [];
@@ -66,8 +70,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   bool _isNearBottom() {
     if (!_scrollController.hasClients) return true;
-    final pos = _scrollController.position;
-    return (pos.maxScrollExtent - pos.pixels) < 120;
+    return _scrollController.position.pixels < 120;
   }
 
   String _listSignature(List<ChatMessage> list) {
@@ -613,10 +616,17 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  Uint8List? _decodeBase64(String raw) {
+  Uint8List? _decodeBase64(String raw, {String? cacheKey}) {
+    if (cacheKey != null && _imageCache.containsKey(cacheKey)) {
+      return _imageCache[cacheKey];
+    }
     try {
       final clean = raw.contains(',') ? raw.split(',').last : raw;
-      return base64Decode(clean);
+      final bytes = base64Decode(clean);
+      if (cacheKey != null) {
+        _imageCache[cacheKey] = bytes;
+      }
+      return bytes;
     } catch (_) {
       return null;
     }
@@ -639,15 +649,14 @@ class _ChatScreenState extends State<ChatScreen> {
   void _scrollToBottom({bool animate = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients) return;
-      final target = _scrollController.position.maxScrollExtent;
       if (animate) {
         _scrollController.animateTo(
-          target,
-          duration: const Duration(milliseconds: 220),
+          0.0,
+          duration: const Duration(milliseconds: 200),
           curve: Curves.easeOut,
         );
       } else {
-        _scrollController.jumpTo(target);
+        _scrollController.jumpTo(0.0);
       }
     });
   }
@@ -655,24 +664,68 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final lastMyMsgIndex = _messages.lastIndexWhere((m) => m.isMine);
+    final canOpenProfile =
+        widget.otherUid != null && widget.otherUid!.isNotEmpty;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.textPrimary,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              widget.otherAlias,
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+        title: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: canOpenProfile
+              ? () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => PublicProfileScreen(
+                        uid: widget.otherUid!,
+                        initialAlias: widget.otherAlias,
+                      ),
+                    ),
+                  );
+                }
+              : null,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        widget.otherAlias,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                    if (canOpenProfile) ...[
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: AppColors.textSecondary,
+                      ),
+                    ],
+                  ],
+                ),
+                Text(
+                  canOpenProfile
+                      ? 'Tap name for profile · Hold message for options'
+                      : 'Hold any message for info, edit or delete',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
             ),
-            const Text(
-              'Hold any message for info, edit or delete',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
-            ),
-          ],
+          ),
         ),
         actions: [
           IconButton(
@@ -696,16 +749,22 @@ class _ChatScreenState extends State<ChatScreen> {
                       )
                     : ListView.builder(
                         controller: _scrollController,
+                        reverse: true,
                         padding: const EdgeInsets.all(AppSpacing.md),
                         itemCount: _messages.length,
                         itemBuilder: (_, idx) {
-                          final msg = _messages[idx];
-                          final showStatusCaption = idx == lastMyMsgIndex &&
-                              msg.isMine &&
-                              !msg.isDeleted;
-                          return _buildMessageBubble(
-                            msg,
-                            showStatusCaption: showStatusCaption,
+                          final realIndex = _messages.length - 1 - idx;
+                          final msg = _messages[realIndex];
+                          final showStatusCaption =
+                              realIndex == lastMyMsgIndex &&
+                                  msg.isMine &&
+                                  !msg.isDeleted;
+                          return KeyedSubtree(
+                            key: ValueKey(msg.id),
+                            child: _buildMessageBubble(
+                              msg,
+                              showStatusCaption: showStatusCaption,
+                            ),
                           );
                         },
                       ),
@@ -850,6 +909,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 width: 44,
                 height: 44,
                 fit: BoxFit.cover,
+                gaplessPlayback: true,
               ),
             )
           else
@@ -1045,7 +1105,10 @@ class _ChatScreenState extends State<ChatScreen> {
     required bool isMine,
   }) {
     if (att.isImage) {
-      final bytes = _decodeBase64(att.data);
+      final bytes = _decodeBase64(
+        att.data,
+        cacheKey: '${att.name}_${att.size}',
+      );
       if (bytes == null) {
         return const Text(
           'Could not load photo',
@@ -1062,7 +1125,11 @@ class _ChatScreenState extends State<ChatScreen> {
           borderRadius: BorderRadius.circular(10),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 220, maxWidth: 240),
-            child: Image.memory(bytes, fit: BoxFit.cover),
+            child: Image.memory(
+              bytes,
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+            ),
           ),
         ),
       );
