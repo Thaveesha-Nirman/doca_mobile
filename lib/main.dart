@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
@@ -19,5 +20,14 @@ Future<void> main() async {
     await PushNotificationService.instance.initialize();
   }
 
-  runApp(const DocaApp());
+  // Preload Liquid Glass shaders asynchronously before Frame 1
+  await LiquidGlassWidgets.initialize();
+
+  runApp(
+    LiquidGlassWidgets.wrap(
+      theme: const GlassThemeData.ios26(),
+      brightnessResolver: Theme.maybeBrightnessOf,
+      child: const DocaApp(),
+    ),
+  );
 }
