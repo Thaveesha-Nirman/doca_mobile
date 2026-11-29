@@ -62,7 +62,9 @@ class _AliasSetupScreenState extends State<AliasSetupScreen> {
         builder: (_) => DemographicsSetupScreen(alias: alias),
       ),
     );
-  }
+  }// Suggest an alias by combining two words with a number from 10 to 99.
+// Let the user edit it, then check for at least 3 characters before continuing.
+// Pass the chosen alias to the demographics screen.
 
   @override
   void dispose() {

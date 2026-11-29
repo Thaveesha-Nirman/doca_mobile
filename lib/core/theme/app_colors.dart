@@ -14,4 +14,5 @@ abstract final class AppColors {
   static const border = Color(0xFF252C3D);
   static const error = Color(0xFFFF5D73);
   static const warning = Color(0xFFF6C453);
-}
+}// Keep the app's shared colours in one place so screens use a consistent palette.
+// Define colours for backgrounds, surfaces, text, accents, borders, and status messages.

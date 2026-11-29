@@ -12,7 +12,8 @@ abstract final class AppTheme {
       secondary: AppColors.secondary,
       surface: AppColors.surface,
       error: AppColors.error,
-    );
+    );// Generate a dark colour scheme from the primary colour,
+// then apply Doca's shared colours for accents, surfaces, and errors.
 
     return ThemeData(
       useMaterial3: true,
@@ -26,4 +27,5 @@ abstract final class AppTheme {
       ),
     );
   }
-}
+}// Build the app's dark Material 3 theme using the shared Doca colours.
+// Apply consistent background, divider, and text colours across screens.

@@ -53,4 +53,5 @@ class AuthService {
     }
     await _auth.signOut();
   }
-}
+}// Handle Google sign-in through Firebase on web and mobile.
+// Provide the Firebase ID token for backend requests and handle sign-out.

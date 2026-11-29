@@ -14,7 +14,7 @@ class ApiException implements Exception {
   final String message;
 
   ApiException(this.statusCode, this.message);
-
+// Store the HTTP status code and message for a failed API request.
   @override
   String toString() => message;
 }
@@ -148,7 +148,8 @@ class ApiService {
       headers: headers,
     );
     return _parseResponse(response);
-  }
+  }// Choose the API address, add authentication headers, and parse server responses.
+// Provide requests for account setup, profile updates, and following users.
 
   // ==================== POSTS & LINKED JOURNEYS ====================
 
@@ -351,7 +352,8 @@ Future<JsonMap> getPostById(String postId) async {
     );
     return _parseResponse(response);
   }
-
+// Fetch posts using the selected feed, filters, and sorting options.
+// Handle post creation, updates, deletion, voting, sharing, and journey retrieval.
   // ==================== COMMENTS & REACTIONS ====================
 
  Future<JsonMap> getComments(String postId, {String sort = 'newest'}) async {
@@ -409,7 +411,8 @@ Future<JsonMap> getPostById(String postId) async {
       headers: headers,
     );
     return _parseResponse(response);
-  }
+  }// Load comments in the requested order and handle replies, votes, reactions, and deletion.
+// Include a parent comment ID when adding a reply.
 
   // ==================== INBOX, REQUESTS & CHAT ====================
 
@@ -519,7 +522,9 @@ Future<JsonMap> getPostById(String postId) async {
     );
     return _parseResponse(response);
   }
-
+// Load notifications, message requests, conversations, and chat messages.
+// Send messages with optional attachments, and handle message edits and deletion.
+// Require a signed-in user for each request.
   Future<void> registerFcmToken(String token) async {
     final headers = await _authHeaders();
     final response = await http.post(
@@ -539,4 +544,6 @@ Future<JsonMap> getPostById(String postId) async {
     );
     _parseResponse(response);
   }
-}
+}// Handle backend requests for profiles, posts, comments, and chat.
+// Include the Firebase token where authentication is needed.
+// Decode JSON responses and report unsuccessful requests as API errors.

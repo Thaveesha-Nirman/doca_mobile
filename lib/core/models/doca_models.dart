@@ -361,4 +361,5 @@ class ChatMessage {
           : null,
     );
   }
-}
+}// Define shared models for profiles, comments, notifications, and chat data.
+// Convert API responses into model objects and format times and file sizes for display.
