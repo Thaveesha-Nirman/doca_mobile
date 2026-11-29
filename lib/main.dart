@@ -25,6 +25,8 @@ Future<void> main() async {
 
   runApp(
     LiquidGlassWidgets.wrap(
+      adaptiveQuality: false,
+      respectSystemAccessibility: false,
       theme: const GlassThemeData.ios26(),
       brightnessResolver: Theme.maybeBrightnessOf,
       child: const DocaApp(),
