@@ -51,6 +51,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  // Loads the user's profile, journeys, and shared posts for the profile screen
   Future<void> _loadAll() async {
     setState(() {
       _isLoading = true;
@@ -206,6 +207,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  // Confirms removal, then deletes either a shared item or the user's own post
   Future<void> _handleDelete(CommunityPost post, bool isShareTab) async {
     final confirm = await showDialog<bool>(
       context: context,
