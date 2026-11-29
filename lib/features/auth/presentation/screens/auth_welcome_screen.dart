@@ -134,6 +134,7 @@ class _AuthWelcomeScreenState extends State<AuthWelcomeScreen>
   // Interactive horizontal scrubbing state
   bool _ignoreCurrentDrag = false;
   bool _isDragging = false;
+  bool _didTickDragThreshold = false;
   double _dragStartValue = 0.0;
   double _dragMinBound = -1.0;
   double _dragMaxBound = 1.0;
@@ -574,8 +575,12 @@ class _AuthWelcomeScreenState extends State<AuthWelcomeScreen>
     }
   }
 
-  void _morphToPage(AuthFlowPage targetPage) {
+  void _morphToPage(AuthFlowPage targetPage, {bool haptic = true}) {
     if (_isGoogleLoading) return;
+
+    if (haptic && targetPage != _activePage) {
+      HapticFeedback.lightImpact();
+    }
 
     final targetVal = _pageToValue(targetPage);
     final distance = (targetVal - _morphController.value).abs();
@@ -605,6 +610,7 @@ class _AuthWelcomeScreenState extends State<AuthWelcomeScreen>
         widget.initialPage != AuthFlowPage.welcome &&
             Navigator.of(context).canPop();
     if (isPushedSubPage) {
+      HapticFeedback.lightImpact();
       Navigator.of(context).pop();
     } else if (_activePage != AuthFlowPage.welcome) {
       _morphToPage(AuthFlowPage.welcome);
@@ -630,6 +636,7 @@ class _AuthWelcomeScreenState extends State<AuthWelcomeScreen>
 
     _ignoreCurrentDrag = false;
     _isDragging = true;
+    _didTickDragThreshold = false;
     _morphController.stop();
     _breatheController.stop();
     _arrowPopController.stop();
@@ -659,6 +666,13 @@ class _AuthWelcomeScreenState extends State<AuthWelcomeScreen>
     final next = (_morphController.value - (dx / dragSpan))
         .clamp(_dragMinBound, _dragMaxBound);
     _morphController.value = next;
+
+    // Subtle detent tick right as the thumb crosses the page-switch threshold
+    final crossed = (next - _dragStartValue).abs() >= 0.28;
+    if (crossed != _didTickDragThreshold) {
+      _didTickDragThreshold = crossed;
+      HapticFeedback.selectionClick();
+    }
   }
 
   void _onBodyDragEnd(DragEndDetails details) {
@@ -702,7 +716,10 @@ class _AuthWelcomeScreenState extends State<AuthWelcomeScreen>
       }
     }
 
-    _morphToPage(target);
+    // Avoid double-buzz when slow drag already ticked past the 28% detent
+    final alreadyTicked = _didTickDragThreshold && target != _activePage;
+    _didTickDragThreshold = false;
+    _morphToPage(target, haptic: !alreadyTicked);
   }
 
   void _onBodyDragCancel() {
@@ -711,13 +728,15 @@ class _AuthWelcomeScreenState extends State<AuthWelcomeScreen>
       return;
     }
     _isDragging = false;
-    _morphToPage(_activePage);
+    _didTickDragThreshold = false;
+    _morphToPage(_activePage, haptic: false);
   }
 
   // ---- Auth Actions ----
 
   Future<void> _onGoogleSignUpTap() async {
     if (_isGoogleLoading) return;
+    HapticFeedback.mediumImpact();
     setState(() => _isGoogleLoading = true);
     try {
       await AuthService.instance.signInWithGoogle();
@@ -729,6 +748,7 @@ class _AuthWelcomeScreenState extends State<AuthWelcomeScreen>
       if (!isNewUser) {
         await AuthService.instance.signOut();
         if (!mounted) return;
+        HapticFeedback.heavyImpact();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             backgroundColor: AppColors.error,
@@ -740,6 +760,7 @@ class _AuthWelcomeScreenState extends State<AuthWelcomeScreen>
         return;
       }
 
+      HapticFeedback.lightImpact();
       _isCovered = true;
       _breatheController.stop();
       await Navigator.of(context).push(
@@ -770,6 +791,7 @@ class _AuthWelcomeScreenState extends State<AuthWelcomeScreen>
       }
     } catch (e) {
       if (!mounted) return;
+      HapticFeedback.heavyImpact();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Sign-up error: $e')),
       );
@@ -780,6 +802,7 @@ class _AuthWelcomeScreenState extends State<AuthWelcomeScreen>
 
   Future<void> _onGoogleLoginTap() async {
     if (_isGoogleLoading) return;
+    HapticFeedback.mediumImpact();
     setState(() => _isGoogleLoading = true);
     try {
       await AuthService.instance.signInWithGoogle();
@@ -791,6 +814,7 @@ class _AuthWelcomeScreenState extends State<AuthWelcomeScreen>
       if (isNewUser) {
         await AuthService.instance.signOut();
         if (!mounted) return;
+        HapticFeedback.heavyImpact();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             backgroundColor: AppColors.error,
@@ -805,6 +829,8 @@ class _AuthWelcomeScreenState extends State<AuthWelcomeScreen>
       final userMap = result['user'];
       final needsOnboarding = result['needsOnboarding'] == true ||
           (userMap is Map && userMap['onboardingCompleted'] == false);
+
+      HapticFeedback.lightImpact();
 
       if (needsOnboarding) {
         _isCovered = true;
@@ -855,6 +881,7 @@ class _AuthWelcomeScreenState extends State<AuthWelcomeScreen>
       );
     } catch (e) {
       if (!mounted) return;
+      HapticFeedback.heavyImpact();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Log-in error: $e')),
       );
