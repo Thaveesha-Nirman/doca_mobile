@@ -104,4 +104,5 @@ class AuthWelcomeScreen extends StatelessWidget {
       ),
     );
   }
-}
+}// Introduce Doca and let users choose between creating an account and logging in.
+// Open the selected screen while keeping this welcome screen available through Back.

@@ -146,4 +146,6 @@ class _AliasSetupScreenState extends State<AliasSetupScreen> {
       ),
     );
   }
-}
+}// Suggest a random alias that the user can edit or generate again.
+// Check that the trimmed alias has at least 3 characters before continuing.
+// Pass the chosen alias to the demographics screen to finish profile setup.
