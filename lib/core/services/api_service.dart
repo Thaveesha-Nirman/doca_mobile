@@ -29,7 +29,7 @@ class ApiService {
     if (_envBaseUrl.isNotEmpty) return _envBaseUrl;
     if (kIsWeb) return 'http://localhost:5000/api';
     if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:5000/api';
+      return 'http://127.0.0.1:5000/api';
     }
     return 'http://localhost:5000/api';
   }
@@ -152,7 +152,7 @@ class ApiService {
 
   // ==================== POSTS & LINKED JOURNEYS ====================
 
-Future<JsonList> getPosts({
+  Future<JsonList> getPosts({
     String tab = 'forYou',
     String query = '',
     String? status,
@@ -204,7 +204,7 @@ Future<JsonList> getPosts({
     return (data['posts'] as JsonList?) ?? [];
   }
 
-Future<JsonMap> getPostById(String postId) async {
+  Future<JsonMap> getPostById(String postId) async {
     final headers = await _optionalAuthHeaders();
     final response = await http.get(
       Uri.parse('$_baseUrl/posts/$postId'),
@@ -212,6 +212,7 @@ Future<JsonMap> getPostById(String postId) async {
     );
     return _parseResponse(response);
   }
+
   Future<JsonList> getMyPosts({bool onlyRoots = false}) async {
     final headers = await _authHeaders();
     final uri = Uri.parse('$_baseUrl/posts/mine').replace(
@@ -354,7 +355,7 @@ Future<JsonMap> getPostById(String postId) async {
 
   // ==================== COMMENTS & REACTIONS ====================
 
- Future<JsonMap> getComments(String postId, {String sort = 'newest'}) async {
+  Future<JsonMap> getComments(String postId, {String sort = 'newest'}) async {
     final headers = await _optionalAuthHeaders();
     final uri = Uri.parse('$_baseUrl/posts/$postId/comments').replace(
       queryParameters: {'sort': sort},
