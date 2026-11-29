@@ -7,6 +7,6 @@ class SignUpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const AuthWelcomeScreen(initialShowSignUp: true);
+    return const AuthWelcomeScreen(initialPage: AuthFlowPage.signUp);
   }
 }

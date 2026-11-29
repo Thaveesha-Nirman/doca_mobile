@@ -5,17 +5,22 @@ import 'package:material_ui/material_ui.dart';
 abstract final class AuthAssets {
   static final ImageProvider docaLogo = ResizeImage(
     const AssetImage('assets/images/doca_logo.png'),
-    width: 320,
+    width: 256,
   );
 
   static final ImageProvider welcomeHero = ResizeImage(
     const AssetImage('assets/images/welcome_hero.png'),
-    width: 960,
+    width: 800,
   );
 
   static final ImageProvider signupHero = ResizeImage(
     const AssetImage('assets/images/signup_hero.png'),
-    width: 960,
+    width: 800,
+  );
+
+  static final ImageProvider loginHero = ResizeImage(
+    const AssetImage('assets/images/login_hero.png'),
+    width: 800,
   );
 
   static final ImageProvider googleIcon = ResizeImage(
@@ -28,6 +33,7 @@ abstract final class AuthAssets {
       docaLogo,
       welcomeHero,
       signupHero,
+      loginHero,
       googleIcon,
     ];
 

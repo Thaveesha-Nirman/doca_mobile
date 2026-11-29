@@ -6,9 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_colors.dart';
 
 /// Persistent 120fps orange wave background driven directly via CustomPainter.repaint
-/// (zero widget rebuilds, zero stencil clipPath, cached gradient shader).
-/// - [morphAnimation] = 0.0 -> Welcome 3-bump cloud wave
-/// - [morphAnimation] = 1.0 -> Sign-Up sleek asymmetric sweeping S-wave
+/// (zero widget rebuilds, zero stencil clipPath, cached gradient & reusable Paths).
+/// - [morphAnimation] = -1.0 -> Log-In rising right-crest wave
+/// - [morphAnimation] =  0.0 -> Welcome 3-bump cloud wave
+/// - [morphAnimation] = +1.0 -> Sign-Up high-left sweeping S-wave
 class AuthWaveBackground extends StatefulWidget {
   const AuthWaveBackground({
     super.key,
@@ -79,6 +80,12 @@ class _MorphingOrangeWavePainter extends CustomPainter {
   Size? _cachedSize;
   Paint? _cachedFillPaint;
 
+  // Reusable Paths -> zero allocations per frame at 120Hz
+  final Path _backPath = Path();
+  final Path _frontArc = Path();
+  final Path _ribbonPath1 = Path();
+  final Path _ribbonPath2 = Path();
+
   final Paint _rimPaint = Paint()
     ..color = Colors.white.withValues(alpha: 0.30)
     ..style = PaintingStyle.stroke
@@ -121,12 +128,20 @@ class _MorphingOrangeWavePainter extends CustomPainter {
     return _cachedFillPaint!;
   }
 
+  double _blend3(double login, double welcome, double signUp, double m) {
+    if (m >= 0.0) {
+      return lerpDouble(welcome, signUp, m)!;
+    }
+    return lerpDouble(welcome, login, -m)!;
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
     final phase = breatheAnimation.value * 2 * math.pi;
-    final t = morphAnimation.value.clamp(0.0, 1.0);
+    final m = morphAnimation.value.clamp(-1.0, 1.0);
+    final authAmount = m.abs();
 
     final sinP = math.sin(phase);
     final cosP = math.cos(phase);
@@ -134,44 +149,83 @@ class _MorphingOrangeWavePainter extends CustomPainter {
     final breatheSide = cosP * 5.5;
     final breatheRim = math.sin(phase - 0.8) * 6.0;
 
-    // Cheap rectangular clip instead of expensive per-frame cubic stencil clipPath
     canvas.save();
     canvas.clipRect(Offset.zero & size);
 
-    // 3 connected cubic segments -> exact 1-to-1 morph:
-    // t = 0.0: Welcome 3-bump cloud
-    // t = 1.0: Sign-Up sleek high-left sweeping S-wave
-    final startY = lerpDouble(
+    final startY = _blend3(
+      68 + breatheSide * 0.35,
       86 + breatheSide * 0.4,
       36 + breatheSide * 0.35,
-      t,
-    )!;
+      m,
+    );
 
-    final c1x = lerpDouble(w * 0.08, w * 0.14, t)!;
-    final c1y = lerpDouble(32 + breatheSide, 14 + breatheMain * 0.6, t)!;
-    final c2x = lerpDouble(w * 0.18, w * 0.26, t)!;
-    final c2y = lerpDouble(26 + breatheSide * 0.5, 18 + breatheSide * 0.4, t)!;
-    final p1x = lerpDouble(w * 0.28, w * 0.38, t)!;
-    final p1y = lerpDouble(42 - breatheSide * 0.3, 44 - breatheSide * 0.2, t)!;
+    final c1x = _blend3(w * 0.10, w * 0.08, w * 0.14, m);
+    final c1y = _blend3(
+      82 - breatheSide * 0.4,
+      32 + breatheSide,
+      14 + breatheMain * 0.6,
+      m,
+    );
+    final c2x = _blend3(w * 0.22, w * 0.18, w * 0.26, m);
+    final c2y = _blend3(
+      80 + breatheMain * 0.4,
+      26 + breatheSide * 0.5,
+      18 + breatheSide * 0.4,
+      m,
+    );
+    final p1x = _blend3(w * 0.34, w * 0.28, w * 0.38, m);
+    final p1y = _blend3(
+      60 + breatheSide * 0.25,
+      42 - breatheSide * 0.3,
+      44 - breatheSide * 0.2,
+      m,
+    );
 
-    final c3x = lerpDouble(w * 0.40, w * 0.52, t)!;
-    final c3y = lerpDouble(2 + breatheMain, 74 - breatheMain * 0.5, t)!;
-    final c4x = lerpDouble(w * 0.60, w * 0.64, t)!;
-    final c4y = lerpDouble(2 + breatheMain, 80 + breatheSide * 0.5, t)!;
-    final p2x = lerpDouble(w * 0.72, w * 0.76, t)!;
-    final p2y = lerpDouble(42 + breatheSide * 0.3, 62 + breatheSide * 0.3, t)!;
+    final c3x = _blend3(w * 0.48, w * 0.40, w * 0.52, m);
+    final c3y = _blend3(
+      36 - breatheMain * 0.4,
+      2 + breatheMain,
+      74 - breatheMain * 0.5,
+      m,
+    );
+    final c4x = _blend3(w * 0.64, w * 0.60, w * 0.64, m);
+    final c4y = _blend3(
+      14 + breatheMain * 0.5,
+      2 + breatheMain,
+      80 + breatheSide * 0.5,
+      m,
+    );
+    final p2x = _blend3(w * 0.78, w * 0.72, w * 0.76, m);
+    final p2y = _blend3(
+      24 - breatheSide * 0.25,
+      42 + breatheSide * 0.3,
+      62 + breatheSide * 0.3,
+      m,
+    );
 
-    final c5x = lerpDouble(w * 0.82, w * 0.86, t)!;
-    final c5y = lerpDouble(26 - breatheSide * 0.5, 48 - breatheSide * 0.4, t)!;
-    final c6x = lerpDouble(w * 0.92, w * 0.94, t)!;
-    final c6y = lerpDouble(32 - breatheSide, 46 - breatheMain * 0.4, t)!;
-    final endY = lerpDouble(
+    final c5x = _blend3(w * 0.86, w * 0.82, w * 0.86, m);
+    final c5y = _blend3(
+      30 + breatheSide * 0.4,
+      26 - breatheSide * 0.5,
+      48 - breatheSide * 0.4,
+      m,
+    );
+    final c6x = _blend3(w * 0.94, w * 0.92, w * 0.94, m);
+    final c6y = _blend3(
+      38 - breatheMain * 0.4,
+      32 - breatheSide,
+      46 - breatheMain * 0.4,
+      m,
+    );
+    final endY = _blend3(
+      48 - breatheSide * 0.3,
       86 - breatheSide * 0.4,
       58 - breatheSide * 0.3,
-      t,
-    )!;
+      m,
+    );
 
-    final backPath = Path()
+    _backPath
+      ..reset()
       ..moveTo(0, startY)
       ..cubicTo(c1x, c1y, c2x, c2y, p1x, p1y)
       ..cubicTo(c3x, c3y, c4x, c4y, p2x, p2y)
@@ -180,11 +234,11 @@ class _MorphingOrangeWavePainter extends CustomPainter {
       ..lineTo(0, h)
       ..close();
 
-    canvas.drawPath(backPath, _getFillPaint(size));
+    canvas.drawPath(_backPath, _getFillPaint(size));
 
-    // Parallel scalloped rim line morphing smoothly alongside the top wave
-    final rimOffset = lerpDouble(40, 34, t)!;
-    final frontArc = Path()
+    final rimOffset = lerpDouble(40, 34, authAmount)!;
+    _frontArc
+      ..reset()
       ..moveTo(-10, startY + rimOffset + breatheRim * 0.3)
       ..cubicTo(
         c1x,
@@ -210,7 +264,7 @@ class _MorphingOrangeWavePainter extends CustomPainter {
         w + 10,
         endY + rimOffset - breatheRim * 0.3,
       );
-    canvas.drawPath(frontArc, _rimPaint);
+    canvas.drawPath(_frontArc, _rimPaint);
 
     // Subtle floating ambient bubbles
     canvas.drawCircle(
@@ -224,16 +278,17 @@ class _MorphingOrangeWavePainter extends CustomPainter {
       _bubblePaint,
     );
 
-    // Luminous bottom ribbons & warm orb glide smoothly between Welcome (0.90)
-    // and Sign-Up (0.76) so they always sit right behind the active GlassButton
-    final ribbonBase = lerpDouble(0.90, 0.76, t)!;
-    final orbX = lerpDouble(
+    // Luminous bottom ribbons & warm orb glide smoothly behind the active GlassButton
+    final ribbonBase = lerpDouble(0.90, 0.76, authAmount)!;
+    final orbX = _blend3(
+      w * 0.44 + sinP * 26,
       w * 0.74 + sinP * 14,
-      w * 0.50 + sinP * 28,
-      t,
-    )!;
+      w * 0.56 + sinP * 26,
+      m,
+    );
 
-    final ribbonPath1 = Path()
+    _ribbonPath1
+      ..reset()
       ..moveTo(-20, h * ribbonBase + sinP * 6)
       ..quadraticBezierTo(
         w * 0.35,
@@ -247,9 +302,10 @@ class _MorphingOrangeWavePainter extends CustomPainter {
         w + 20,
         h * (ribbonBase - 0.06) - sinP * 5,
       );
-    canvas.drawPath(ribbonPath1, _ribbonWhitePaint);
+    canvas.drawPath(_ribbonPath1, _ribbonWhitePaint);
 
-    final ribbonPath2 = Path()
+    _ribbonPath2
+      ..reset()
       ..moveTo(-20, h * (ribbonBase + 0.06) - cosP * 5)
       ..quadraticBezierTo(
         w * 0.45,
@@ -257,11 +313,11 @@ class _MorphingOrangeWavePainter extends CustomPainter {
         w + 20,
         h * (ribbonBase + 0.02) - cosP * 6,
       );
-    canvas.drawPath(ribbonPath2, _ribbonGoldPaint);
+    canvas.drawPath(_ribbonPath2, _ribbonGoldPaint);
 
     canvas.drawCircle(
       Offset(orbX, h * ribbonBase + cosP * 6),
-      lerpDouble(40, 44, t)!,
+      lerpDouble(40, 44, authAmount)!,
       _orbPaint,
     );
 
