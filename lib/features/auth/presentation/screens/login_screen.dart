@@ -26,7 +26,8 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       if (isNewUser) {
-        // No MongoDB profile yet -> sign out and tell them to Sign Up
+        // Google sign-in worked, but no Doca profile was found.
+        // Sign out and ask the user to create an account first.
         await AuthService.instance.signOut();
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(

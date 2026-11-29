@@ -26,7 +26,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
       if (!mounted) return;
 
       if (!isNewUser) {
-        // This Gmail already has an account in MongoDB -> sign out & stop them
+        // This Google account already has a Doca profile.
+        // Sign out and ask the user to log in instead.
         await AuthService.instance.signOut();
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
