@@ -11,6 +11,7 @@ import '../../../auth/presentation/screens/public_profile_screen.dart';
 import '../../../home/presentation/screens/post_detail_screen.dart';
 import 'chat_screen.dart';
 
+/// Displays the Messages and Notifications tabs in the inbox.
 class InboxScreen extends StatefulWidget {
   const InboxScreen({super.key});
 
@@ -18,6 +19,7 @@ class InboxScreen extends StatefulWidget {
   State<InboxScreen> createState() => _InboxScreenState();
 }
 
+// Manages inbox data, unread counts, and periodic refreshes.
 class _InboxScreenState extends State<InboxScreen> {
   int _selectedTab = 0; // 0 = Messages, 1 = Notifications
   List<ChatConversation> _conversations = [];
@@ -35,6 +37,7 @@ class _InboxScreenState extends State<InboxScreen> {
   void initState() {
     super.initState();
     _loadInbox(showLoader: true);
+    // Check for inbox updates every five seconds.
     _pollTimer = Timer.periodic(
       const Duration(seconds: 5),
       (_) => _silentRefresh(),
@@ -47,6 +50,7 @@ class _InboxScreenState extends State<InboxScreen> {
     super.dispose();
   }
 
+  // Load conversations, notifications, and the unread notification count.
   Future<void> _loadInbox({bool showLoader = false}) async {
     if (showLoader) {
       setState(() {
@@ -81,6 +85,7 @@ class _InboxScreenState extends State<InboxScreen> {
     }
   }
 
+  // Refresh the inbox in the background without showing a loading spinner.
   Future<void> _silentRefresh() async {
     if (_isSilentRefreshing || _isLoading || !mounted) return;
     _isSilentRefreshing = true;
@@ -114,6 +119,7 @@ class _InboxScreenState extends State<InboxScreen> {
         type == 'comment_upvote';
   }
 
+  	// Open the chat, post, or profile linked to the notification.
   Future<void> _openNotification(AppNotification n) async {
     final refId = n.referenceId?.trim() ?? '';
 
@@ -154,6 +160,7 @@ class _InboxScreenState extends State<InboxScreen> {
     }
   }
 
+  // Submit the reply to a message request and open the chat if accepted.
   Future<void> _respondRequest(AppNotification notif, String action) async {
     if (notif.referenceId == null) return;
     try {
@@ -368,6 +375,7 @@ class _InboxScreenState extends State<InboxScreen> {
     );
   }
 
+  	// Show conversation previews and highlight unread messages.
   Widget _buildMessagesList() {
     if (_conversations.isEmpty) {
       return ListView(
@@ -486,6 +494,7 @@ class _InboxScreenState extends State<InboxScreen> {
     );
   }
 
+  // Show notifications with Accept and Decline buttons for pending requests.
   Widget _buildNotificationsList() {
     if (_notifications.isEmpty) {
       return ListView(

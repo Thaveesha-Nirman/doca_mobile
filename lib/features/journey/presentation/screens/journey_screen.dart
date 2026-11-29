@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 
+/// Displays the active journey, an activity summary, and a timeline.
 class JourneyScreen extends StatelessWidget {
   const JourneyScreen({super.key});
 
@@ -168,6 +169,7 @@ class JourneyScreen extends StatelessWidget {
   }
 }
 
+// Explains that journey entries are private by default.
 class _PrivacyNotice extends StatelessWidget {
   const _PrivacyNotice();
 
@@ -203,6 +205,7 @@ class _PrivacyNotice extends StatelessWidget {
   }
 }
 
+// Shows check-in progress and provides a check-in button.
 class _ActiveJourneyCard extends StatelessWidget {
   const _ActiveJourneyCard();
 
@@ -417,6 +420,7 @@ class _SummaryCard extends StatelessWidget {
   }
 }
 
+// Displays one recorded activity in the journey timeline.
 class _TimelineEntry extends StatelessWidget {
   const _TimelineEntry({
     required this.icon,
@@ -537,6 +541,7 @@ class _TimelineEntry extends StatelessWidget {
   }
 }
 
+	// Explains that journey tracking is intended for personal reflection.
 class _MedicalReminder extends StatelessWidget {
   const _MedicalReminder();
 

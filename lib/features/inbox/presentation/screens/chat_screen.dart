@@ -15,6 +15,7 @@ import '../../../../core/utils/chat_file_helper.dart';
 import '../../../auth/presentation/screens/public_profile_screen.dart';
 import '../../../home/presentation/widgets/full_screen_photo_viewer.dart';
 
+/// Displays a conversation where users can exchange messages and share attachments.
 class ChatScreen extends StatefulWidget {
   const ChatScreen({
     required this.conversationId,
@@ -31,6 +32,7 @@ class ChatScreen extends StatefulWidget {
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
+// Loads and refreshes messages, handles message edits and deletions, and manages attachments.
 class _ChatScreenState extends State<ChatScreen> {
   static const int _maxAttachmentBytes = 5 * 1024 * 1024; // 5 MB
 
@@ -82,6 +84,7 @@ class _ChatScreenState extends State<ChatScreen> {
         .join(';;');
   }
 
+  	// Load the conversation history and show a loading indicator when requested.
   Future<void> _loadMessages({bool showLoader = false}) async {
     if (showLoader) {
       setState(() => _isLoading = true);
@@ -106,6 +109,7 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
+  // Check for new messages while the conversation is open.
   Future<void> _pollMessages() async {
     if (_isPolling || _isLoading || _isSending || !mounted) return;
     _isPolling = true;
@@ -134,6 +138,7 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
+  	// Send a new message or save changes to the message being edited.
   Future<void> _sendOrSaveEdit() async {
     final text = _messageController.text.trim();
     if (_isSending) return;
@@ -215,6 +220,7 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
+  	// Handle the user's request to delete a message.
   Future<void> _deleteMessage(ChatMessage msg) async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -357,6 +363,7 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
+  // Show the photo and document attachment options.
   void _showAttachmentSheet() {
     showModalBottomSheet<void>(
       context: context,
@@ -1201,6 +1208,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 }
 
+// Holds a selected photo or document until the message is sent.
 class _PendingAttachment {
   const _PendingAttachment({
     required this.type,

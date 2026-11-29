@@ -10,6 +10,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../data/models/community_post.dart';
 
+	/// Provides a form to create or edit a post, or add an update to an existing post.
 class CreatePostScreen extends StatefulWidget {
   const CreatePostScreen({
     this.onSubmit,
@@ -26,6 +27,7 @@ class CreatePostScreen extends StatefulWidget {
   State<CreatePostScreen> createState() => _CreatePostScreenState();
 }
 
+// Manages the form values, selected photos, and submission state.
 class _CreatePostScreenState extends State<CreatePostScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _titleController = TextEditingController();
@@ -77,6 +79,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     super.dispose();
   }
 
+  // Let the user select a photo to attach to the post.
   Future<void> _pickPhoto() async {
     if (_photoBytes.length >= _maxPhotos) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -114,6 +117,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     });
   }
 
+  	// Submit the form as a new post, an edit, or a journey update.
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
@@ -343,6 +347,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     );
   }
 
+  // Show selected photos and controls to add or remove them.
   Widget _buildPhotoPickerSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
