@@ -104,6 +104,7 @@ class ScanScreen extends StatelessWidget {
     );
   }
 
+  // Shows camera and gallery actions; their handlers currently log requests only
   Widget _buildScanActions() {
     return Column(
       children: <Widget>[
