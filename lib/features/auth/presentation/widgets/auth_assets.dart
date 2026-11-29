@@ -23,6 +23,16 @@ abstract final class AuthAssets {
     width: 800,
   );
 
+  static final ImageProvider aliasAvatar = ResizeImage(
+    const AssetImage('assets/images/alias_avatar.png'),
+    width: 640,
+  );
+
+  static final ImageProvider demographicsAvatar = ResizeImage(
+    const AssetImage('assets/images/demographics_avatar.png'),
+    width: 640,
+  );
+
   static final ImageProvider googleIcon = ResizeImage(
     const AssetImage('assets/icons/google.png'),
     width: 128,
@@ -34,6 +44,8 @@ abstract final class AuthAssets {
       welcomeHero,
       signupHero,
       loginHero,
+      aliasAvatar,
+      demographicsAvatar,
       googleIcon,
     ];
 
