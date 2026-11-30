@@ -1,417 +1,481 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/services/acne_classifier_service.dart';
+import '../../../../core/services/feed_search_bridge.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radius.dart';
-import '../../../../core/theme/app_spacing.dart';
 
-class ScanScreen extends StatelessWidget {
+class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key});
 
   @override
+  State<ScanScreen> createState() => _ScanScreenState();
+}
+
+class _ScanScreenState extends State<ScanScreen> {
+  static const Color _bg = Color(0xFFFFFFFF);
+  static const Color _surfaceSoft = Color(0xFFF4F4F5);
+  static const Color _hairline = Color(0xFFEFEFEF);
+  static const Color _ink = Color(0xFF111111);
+  static const Color _inkSecondary = Color(0xFF52525B);
+  static const Color _inkTertiary = Color(0xFF8E8E93);
+
+  final ImagePicker _picker = ImagePicker();
+
+  File? _selectedImage;
+  AcneScanResult? _result;
+  bool _isAnalyzing = false;
+  String? _error;
+
+  Future<void> _pickAndScan(ImageSource source) async {
+    HapticFeedback.selectionClick();
+    try {
+      final picked = await _picker.pickImage(
+        source: source,
+        maxWidth: 1280,
+        maxHeight: 1280,
+        imageQuality: 90,
+      );
+      if (picked == null || !mounted) return;
+
+      final file = File(picked.path);
+      setState(() {
+        _selectedImage = file;
+        _result = null;
+        _error = null;
+        _isAnalyzing = true;
+      });
+
+      final prediction =
+          await AcneClassifierService.instance.analyzeImage(file);
+      if (!mounted) return;
+      HapticFeedback.lightImpact();
+      setState(() {
+        _result = prediction;
+        _isAnalyzing = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString().replaceFirst('Exception: ', '');
+        _isAnalyzing = false;
+      });
+    }
+  }
+
+  void _resetScan() {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _selectedImage = null;
+      _result = null;
+      _error = null;
+      _isAnalyzing = false;
+    });
+  }
+
+  void _filterFeedForResult() {
+    final keyword = _result?.searchKeyword ?? 'acne';
+    HapticFeedback.lightImpact();
+    FeedSearchBridge.instance.openHomeWithSearch(keyword);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final topInset = MediaQuery.viewPaddingOf(context).top;
+    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: ListView(
-          physics: const ClampingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            AppSpacing.xxl,
-          ),
-          children: <Widget>[
-            _buildHeader(context),
-            const SizedBox(height: AppSpacing.lg),
-            const _MedicalSafetyNotice(),
-            const SizedBox(height: AppSpacing.lg),
-            const _ScanPreview(),
-            const SizedBox(height: AppSpacing.lg),
-            _buildScanActions(),
-            const SizedBox(height: AppSpacing.lg),
-            const _PrivacyCard(),
-            const SizedBox(height: AppSpacing.xxl),
-            const _SectionHeading(
-              title: 'How it works',
-              subtitle: 'A private three-step review process',
-            ),
-            const SizedBox(height: AppSpacing.md),
-            const _ProcessStep(
-              number: '1',
-              title: 'Capture clearly',
-              description: 'Use good lighting and keep the affected area inside the guide.',
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            const _ProcessStep(
-              number: '2',
-              title: 'Review privately',
-              description:
-                  'Check the image and choose whether you want to continue.',
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            const _ProcessStep(
-              number: '3',
-              title: 'View possible matches',
-              description: 'Receive general guidance that must not replace professional care.',
-            ),
-          ],
+      backgroundColor: _bg,
+      body: ListView(
+        physics: const BouncingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                'Private skin scan',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                'Review a skin concern with privacy-first guidance',
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: AppColors.textSecondary),
-              ),
-            ],
-          ),
+        padding: EdgeInsets.fromLTRB(
+          18,
+          topInset + 14,
+          18,
+          bottomInset + 116,
         ),
-        const SizedBox(width: AppSpacing.md),
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(
-              color: AppColors.primary.withValues(alpha: 0.32),
-            ),
-          ),
-          child: const Icon(
-            Icons.lock_outline_rounded,
-            color: AppColors.primary,
-            size: 22,
-          ),
-        ),
-      ],
-    );
-  }
-
-  // Shows camera and gallery actions; their handlers currently log requests only
-  Widget _buildScanActions() {
-    return Column(
-      children: <Widget>[
-        SizedBox(
-          width: double.infinity,
-          height: 52,
-          child: FilledButton.icon(
-            onPressed: () {
-              debugPrint('Scan: camera requested');
-            },
-            icon: const Icon(Icons.camera_alt_outlined),
-            label: const Text('Open camera'),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        SizedBox(
-          width: double.infinity,
-          height: 52,
-          child: OutlinedButton.icon(
-            onPressed: () {
-              debugPrint('Scan: private image upload requested');
-            },
-            icon: const Icon(Icons.photo_library_outlined),
-            label: const Text('Choose from device'),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _MedicalSafetyNotice extends StatelessWidget {
-  const _MedicalSafetyNotice();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.warning.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.28)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          const Icon(
-            Icons.health_and_safety_outlined,
-            color: AppColors.warning,
-            size: 20,
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              'Possible match—not a diagnosis. AI results can be wrong. '
-              'Seek professional medical advice for serious or persistent concerns.',
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: AppColors.textSecondary, height: 1.4),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ScanPreview extends StatelessWidget {
-  const _ScanPreview();
-
-  @override
-  Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 4 / 3,
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: <Widget>[
-            Container(
-              margin: const EdgeInsets.all(AppSpacing.xxl),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.xl),
-                border: Border.all(
-                  color: AppColors.primary.withValues(alpha: 0.55),
-                  width: 2,
-                ),
-              ),
-            ),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.primary.withValues(alpha: 0.14),
-                  ),
-                  child: const Icon(
-                    Icons.center_focus_strong_rounded,
-                    color: AppColors.primary,
-                    size: 32,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  'Position the area inside the guide',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Use clear, even lighting',
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: AppColors.textSecondary),
-                ),
-              ],
-            ),
-            Positioned(
-              left: AppSpacing.md,
-              right: AppSpacing.md,
-              bottom: AppSpacing.md,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.background.withValues(alpha: 0.86),
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Icon(
-                      Icons.visibility_off_outlined,
-                      color: AppColors.secondary,
-                      size: 17,
+        children: [
+          // 1. Minimal Editorial Header
+          Row(
+            children: [
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Smart scan',
+                      style: TextStyle(
+                        color: _ink,
+                        fontSize: 25,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.7,
+                      ),
                     ),
-                    SizedBox(width: AppSpacing.sm),
-                    Flexible(
-                      child: Text(
-                        'Sensitive images remain hidden from the community feed',
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 11,
-                        ),
-                        textAlign: TextAlign.center,
+                    SizedBox(height: 3),
+                    Text(
+                      'On-device acne screening · Private to your phone',
+                      style: TextStyle(
+                        color: _inkTertiary,
+                        fontSize: 13,
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PrivacyCard extends StatelessWidget {
-  const _PrivacyCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.secondary.withValues(alpha: 0.09),
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.secondary.withValues(alpha: 0.25)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          const Icon(
-            Icons.verified_user_outlined,
-            color: AppColors.secondary,
-            size: 24,
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'You stay in control',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
+              if (_selectedImage != null)
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _resetScan,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                    child: Text(
+                      'Reset',
+                      style: TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Review your image before continuing. It is not added to a '
-                  'public post unless you explicitly choose to share it.',
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: AppColors.textSecondary, height: 1.4),
-                ),
-              ],
+            ],
+          ),
+
+          const SizedBox(height: 20),
+
+          // 2. Clean 4:3 Photo Preview / Guide Frame
+          _buildPreviewFrame(),
+
+          const SizedBox(height: 18),
+
+          // 3. Analyzing State / Error / Result Block
+          if (_isAnalyzing)
+            _buildAnalyzingState()
+          else if (_error != null)
+            _buildErrorBlock()
+          else if (_result != null)
+            _buildResultBlock(_result!)
+          else
+            _buildCaptureActions(),
+
+          const SizedBox(height: 24),
+          const Divider(height: 1, thickness: 0.85, color: _hairline),
+          const SizedBox(height: 14),
+
+          // 4. Quiet Medical & Privacy Footer (zero bulky alert boxes)
+          const Text(
+            'Runs locally on your device — photos are never uploaded unless you post them. '
+            'Estimates are for community discovery only and do not replace a dermatologist.',
+            style: TextStyle(
+              color: _inkTertiary,
+              fontSize: 12,
+              height: 1.5,
             ),
           ),
         ],
       ),
     );
   }
-}
 
-class _SectionHeading extends StatelessWidget {
-  const _SectionHeading({required this.title, required this.subtitle});
+  Widget _buildPreviewFrame() {
+    return AspectRatio(
+      aspectRatio: 4 / 3,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          decoration: BoxDecoration(
+            color: _surfaceSoft,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: _hairline, width: 1),
+          ),
+          child: _selectedImage != null
+              ? Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.file(
+                      _selectedImage!,
+                      fit: BoxFit.cover,
+                    ),
+                    if (_isAnalyzing)
+                      Container(
+                        color: Colors.black.withValues(alpha: 0.36),
+                        alignment: Alignment.center,
+                        child: const SizedBox(
+                          width: 30,
+                          height: 30,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.6,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                  ],
+                )
+              : Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 54,
+                      height: 54,
+                      decoration: const BoxDecoration(
+                        color: _bg,
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.center_focus_weak_rounded,
+                        size: 26,
+                        color: _ink,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Capture or pick a clear close-up',
+                      style: TextStyle(
+                        color: _ink,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Good natural lighting gives the best match',
+                      style: TextStyle(
+                        color: _inkTertiary,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
 
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildCaptureActions() {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
+      children: [
+        Material(
+          color: _ink,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => _pickAndScan(ImageSource.camera),
+            child: const SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.camera_alt_outlined, color: Colors.white, size: 19),
+                  SizedBox(width: 8),
+                  Text(
+                    'Open camera',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.15,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          subtitle,
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: AppColors.textSecondary),
+        const SizedBox(height: 10),
+        Material(
+          color: _surfaceSoft,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => _pickAndScan(ImageSource.gallery),
+            child: const SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.photo_library_outlined, color: _ink, size: 19),
+                  SizedBox(width: 8),
+                  Text(
+                    'Choose from gallery',
+                    style: TextStyle(
+                      color: _ink,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.15,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ],
     );
   }
-}
 
-class _ProcessStep extends StatelessWidget {
-  const _ProcessStep({
-    required this.number,
-    required this.title,
-    required this.description,
-  });
-
-  final String number;
-  final String title;
-  final String description;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-            ),
-            child: Text(
-              number,
-              style: const TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w700,
-              ),
+  Widget _buildAnalyzingState() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 14),
+      child: Column(
+        children: [
+          Text(
+            'Analyzing photo on device...',
+            style: TextStyle(
+              color: _ink,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.2,
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  description,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: AppColors.textSecondary, height: 1.4),
-                ),
-              ],
-            ),
+          SizedBox(height: 4),
+          Text(
+            'Checking acne grading patterns locally',
+            style: TextStyle(color: _inkTertiary, fontSize: 13),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildErrorBlock() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          _error!,
+          style: const TextStyle(
+            color: Colors.redAccent,
+            fontSize: 13.5,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 14),
+        _buildCaptureActions(),
+      ],
+    );
+  }
+
+  Widget _buildResultBlock(AcneScanResult result) {
+    final pct = (result.confidence * 100).round();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Expanded(
+              child: Text(
+                result.gradeLabel,
+                style: const TextStyle(
+                  color: _ink,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.45,
+                ),
+              ),
+            ),
+            Text(
+              '$pct% match',
+              style: const TextStyle(
+                color: AppColors.primary,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: result.confidence,
+            minHeight: 5,
+            color: AppColors.primary,
+            backgroundColor: _surfaceSoft,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          result.summary,
+          style: const TextStyle(
+            color: _inkSecondary,
+            fontSize: 13.5,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 18),
+
+        // Primary Action: Jump to Home Feed filtered to Acne posts!
+        Material(
+          color: AppColors.primary,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: _filterFeedForResult,
+            child: const SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'View similar acne posts',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.15,
+                    ),
+                  ),
+                  SizedBox(width: 6),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    color: Colors.white,
+                    size: 18,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 10),
+
+        // Secondary Action: Scan Another
+        Material(
+          color: _surfaceSoft,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => _pickAndScan(ImageSource.gallery),
+            child: const SizedBox(
+              width: double.infinity,
+              height: 46,
+              child: Center(
+                child: Text(
+                  'Try another photo',
+                  style: TextStyle(
+                    color: _ink,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
