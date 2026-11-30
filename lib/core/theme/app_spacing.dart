@@ -6,4 +6,4 @@ abstract final class AppSpacing {
   static const double xl = 20;
   static const double xxl = 24;
   static const double xxxl = 32;
-}
+}/// Defines the shared spacing values used throughout the app.
