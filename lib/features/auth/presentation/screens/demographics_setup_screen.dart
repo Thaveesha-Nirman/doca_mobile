@@ -20,4 +20,3 @@ class DemographicsSetupScreen extends StatelessWidget {
     );
   }
 }
-/// Displays the demographics setup step using the user's selected alias.
