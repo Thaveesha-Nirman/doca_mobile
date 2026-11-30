@@ -44,6 +44,7 @@ class DocaApp extends StatelessWidget {
 
 class _AuthGate extends StatefulWidget {
   const _AuthGate();
+  /// Directs users to the appropriate screen based on their authentication state.
 
   @override
   State<_AuthGate> createState() => _AuthGateState();
@@ -215,7 +216,7 @@ class _AuthGateState extends State<_AuthGate> with TickerProviderStateMixin {
     );
   }
 }
-
+/// Displays the animated splash screen while the destination screen loads, then smoothly transitions to it.
 class _DocaSplashView extends StatelessWidget {
   const _DocaSplashView({
     required this.spinAnimation,
@@ -420,4 +421,4 @@ class _SplashArcPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _SplashArcPainter oldDelegate) =>
       oldDelegate.angle != angle;
-}
+}/// Manages the animated splash screen and transitions users to the appropriate screen based on their authentication state.
