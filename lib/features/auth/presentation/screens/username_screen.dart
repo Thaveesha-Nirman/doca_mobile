@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import 'gender_screen.dart';
+/// Collects and validates the user's anonymous username before continuing
+/// to the gender selection screen.
 
 class UsernameScreen extends StatefulWidget {
   const UsernameScreen({super.key});
@@ -21,6 +23,7 @@ class _UsernameScreenState extends State<UsernameScreen> {
     _usernameController.dispose();
     super.dispose();
   }
+/// Validates the username and opens the gender selection screen when valid.
 
   void _continue() {
     final username = _usernameController.text.trim();
