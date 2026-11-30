@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'app_colors.dart';
 import 'app_radius.dart';
 
+/// Defines the app-wide Material theme and shared component styles.
 abstract final class AppTheme {
   static ThemeData get light {
+    // Generate a light palette, then override key colors with the app's own values.
     final colorScheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
       brightness: Brightness.light,
@@ -36,6 +38,7 @@ abstract final class AppTheme {
             bodyColor: AppColors.textPrimary,
             displayColor: AppColors.textPrimary,
           ),
+      // Filled, elevated, and outlined buttons share a pill shape, padding, and text style.
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primary,
@@ -80,6 +83,7 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      // Use rounded field borders with distinct colors for focus and errors.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surface,
@@ -128,6 +132,6 @@ abstract final class AppTheme {
     );
   }
 
-  // Temporary alias so existing main.dart references work immediately
+  // Keep the dark getter compatible with existing callers by returning the light theme.
   static ThemeData get dark => light;
 }
