@@ -15,6 +15,7 @@ import '../../../../core/utils/chat_file_helper.dart';
 import '../../../auth/presentation/screens/public_profile_screen.dart';
 import '../../../home/presentation/widgets/full_screen_photo_viewer.dart';
 
+/// Displays a conversation with another user.
 class ChatScreen extends StatefulWidget {
   const ChatScreen({
     required this.conversationId,
@@ -31,6 +32,7 @@ class ChatScreen extends StatefulWidget {
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
+/// Manages the chat screen's message input, scrolling, and image attachments.
 class _ChatScreenState extends State<ChatScreen> {
   static const int _maxAttachmentBytes = 5 * 1024 * 1024; // 5 MB
 
@@ -1201,6 +1203,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 }
 
+/// Stores a chat attachment selected for sending.
 class _PendingAttachment {
   const _PendingAttachment({
     required this.type,
