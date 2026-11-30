@@ -31,4 +31,4 @@ Future<String?> openDocumentBytes({
   } catch (e) {
     return 'Could not open file: $e';
   }
-}
+}/// Provides native file-reading and temporary document-opening utilities.
