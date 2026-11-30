@@ -44,6 +44,7 @@ String formatFileSize(int bytes) {
   return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 }
 
+// Stores a user's profile details and follow information.
 class UserProfile {
   const UserProfile({
     required this.uid,
@@ -109,6 +110,7 @@ class UserProfile {
   }
 }
 
+// Stores a comment's content, author details, votes, reactions and replies.
 class PostComment {
   const PostComment({
     required this.id,
@@ -182,6 +184,7 @@ class PostComment {
   }
 }
 
+// Stores a notification's sender, type, message and read status.
 class AppNotification {
   const AppNotification({
     required this.id,
@@ -223,6 +226,7 @@ class AppNotification {
   }
 }
 
+// Stores a chat's details, including the other user and latest message.
 class ChatConversation {
   const ChatConversation({
     required this.id,
@@ -258,6 +262,7 @@ class ChatConversation {
   }
 }
 
+// Stores a chat attachment's file details and data.
 class ChatAttachment {
   const ChatAttachment({
     required this.type,
@@ -297,6 +302,7 @@ class ChatAttachment {
       };
 }
 
+// Stores a chat message, its sender, attachment and delivery status.
 class ChatMessage {
   const ChatMessage({
     required this.id,

@@ -10,6 +10,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../data/models/community_post.dart';
 
+// Screen for creating a new post or editing an existing post.
 class CreatePostScreen extends StatefulWidget {
   const CreatePostScreen({
     this.onSubmit,
@@ -26,6 +27,7 @@ class CreatePostScreen extends StatefulWidget {
   State<CreatePostScreen> createState() => _CreatePostScreenState();
 }
 
+// Holds the form fields and image picker used by [CreatePostScreen].
 class _CreatePostScreenState extends State<CreatePostScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _titleController = TextEditingController();

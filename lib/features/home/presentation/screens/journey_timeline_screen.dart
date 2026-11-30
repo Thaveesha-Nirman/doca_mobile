@@ -11,6 +11,7 @@ import '../../data/models/community_post.dart';
 import 'comments_screen.dart';
 import 'create_post_screen.dart';
 
+/// Displays a post's journey timeline and optionally allows it to be edited.
 class JourneyTimelineScreen extends StatefulWidget {
   const JourneyTimelineScreen({
     required this.postId,
@@ -25,6 +26,7 @@ class JourneyTimelineScreen extends StatefulWidget {
   State<JourneyTimelineScreen> createState() => _JourneyTimelineScreenState();
 }
 
+/// Holds the journey steps and loading or error state for the timeline screen.
 class _JourneyTimelineScreenState extends State<JourneyTimelineScreen> {
   List<CommunityPost> _steps = [];
   bool _isLoading = true;
