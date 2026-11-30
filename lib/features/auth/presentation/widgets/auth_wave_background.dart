@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
-/// Persistent 120fps orange wave background driven directly via CustomPainter.repaint
-/// (zero widget rebuilds, zero stencil clipPath, cached gradient & reusable Paths).
+/// Paints the animated orange wave shared by the authentication screens.
+/// The painter listens to animation ticks directly so the widget can stay built.
 /// - [morphAnimation] = -1.0 -> Log-In rising right-crest wave
 /// - [morphAnimation] =  0.0 -> Welcome 3-bump cloud wave
 /// - [morphAnimation] = +1.0 -> Sign-Up high-left sweeping S-wave
@@ -37,6 +37,7 @@ class _AuthWaveBackgroundState extends State<AuthWaveBackground> {
   @override
   void didUpdateWidget(covariant AuthWaveBackground oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // Reconnect the painter when either animation instance changes.
     if (oldWidget.breatheAnimation != widget.breatheAnimation ||
         oldWidget.morphAnimation != widget.morphAnimation) {
       _initPainter();
@@ -44,6 +45,7 @@ class _AuthWaveBackgroundState extends State<AuthWaveBackground> {
   }
 
   void _initPainter() {
+    // Either a breathing tick or a wave transition triggers a repaint.
     _repaint = Listenable.merge([
       widget.breatheAnimation,
       widget.morphAnimation,
@@ -80,7 +82,7 @@ class _MorphingOrangeWavePainter extends CustomPainter {
   Size? _cachedSize;
   Paint? _cachedFillPaint;
 
-  // Reusable Paths -> zero allocations per frame at 120Hz
+  // Reuse the wave and ribbon paths across animation frames.
   final Path _backPath = Path();
   final Path _frontArc = Path();
   final Path _ribbonPath1 = Path();
