@@ -15,6 +15,7 @@ import 'chat_screen.dart';
 
 enum _NotifFilter { all, requests, replies, activity, follows }
 
+/// Displays the user's inbox.
 class InboxScreen extends StatefulWidget {
   const InboxScreen({super.key});
 
@@ -22,6 +23,7 @@ class InboxScreen extends StatefulWidget {
   State<InboxScreen> createState() => _InboxScreenState();
 }
 
+/// Holds the inbox's colors, tab layout, and avatar styles.
 class _InboxScreenState extends State<InboxScreen> {
   static const Color _bg = Color(0xFFFFFFFF);
   static const Color _surfaceSoft = Color(0xFFF4F4F5);
