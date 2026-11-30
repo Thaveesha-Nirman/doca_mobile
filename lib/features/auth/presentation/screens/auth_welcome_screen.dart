@@ -2020,4 +2020,4 @@ class _FallbackLogoMark extends StatelessWidget {
       ),
     );
   }
-}
+}/// Displays an interactive authentication experience with animated transitions between welcome, login, and sign-up pages.
