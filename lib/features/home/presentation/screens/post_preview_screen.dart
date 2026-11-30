@@ -5,6 +5,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../data/models/community_post.dart';
 import '../widgets/community_post_card.dart';
 
+/// Displays a preview of a community post before it is published.
 class PostPreviewScreen extends StatelessWidget {
   const PostPreviewScreen({required this.post, this.onPublish, super.key});
 

@@ -17,13 +17,14 @@ import 'create_post_screen.dart';
 import 'journey_timeline_screen.dart';
 import 'post_detail_screen.dart';
 
+// Displays the home screen and manages its interactive state.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
-
+// Manages the home screen's scaffold, search input, and search debounce timer.
 class _HomeScreenState extends State<HomeScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final TextEditingController _searchController = TextEditingController();
@@ -497,6 +498,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+// Shows the number of matching posts and active sort, with an option to reset filters.
   Widget _buildSearchSummaryStrip() {
     return Container(
       width: double.infinity,

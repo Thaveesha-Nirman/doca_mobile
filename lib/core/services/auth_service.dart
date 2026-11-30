@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_sign_in/google_sign_in.dart';
 
+// Handles authentication with Firebase and Google Sign-In.
 class AuthService {
   AuthService._();
   static final AuthService instance = AuthService._();
@@ -17,7 +18,7 @@ class AuthService {
     _googleInitialized = true;
   }
 
-  /// Opens the native Google account sheet on Android/iOS, or popup on Chrome Web.
+  // Opens the native Google account sheet on Android/iOS, or popup on Chrome Web.
   Future<UserCredential> signInWithGoogle() async {
     if (kIsWeb) {
       final googleProvider = GoogleAuthProvider()
@@ -39,7 +40,7 @@ class AuthService {
     return await _auth.signInWithCredential(credential);
   }
 
-  /// Grabs the fresh Firebase JWT token we will send to Node.js.
+  // Grabs the fresh Firebase JWT token we will send to Node.js.
   Future<String?> getIdToken() async {
     return await _auth.currentUser?.getIdToken();
   }

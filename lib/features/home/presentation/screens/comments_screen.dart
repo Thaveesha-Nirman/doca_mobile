@@ -610,6 +610,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
   }
 }
 
+/// Paints the connecting line beside a comment reply.
 class _ReplyLinePainter extends CustomPainter {
   const _ReplyLinePainter({
     required this.isLast,
