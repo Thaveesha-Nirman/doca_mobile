@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
@@ -19,6 +20,16 @@ Future<void> main() async {
     await PushNotificationService.instance.initialize();
   }
 
-  runApp(const DocaApp());
-}// Initialize Flutter and Firebase before starting the app.
-// Set up notification handling on non-web platforms, then launch DocaApp.
+  // Preload Liquid Glass shaders asynchronously before Frame 1
+  await LiquidGlassWidgets.initialize();
+
+  runApp(
+    LiquidGlassWidgets.wrap(
+      adaptiveQuality: false,
+      respectSystemAccessibility: false,
+      theme: const GlassThemeData.ios26(),
+      brightnessResolver: Theme.maybeBrightnessOf,
+      child: const DocaApp(),
+    ),
+  );
+}

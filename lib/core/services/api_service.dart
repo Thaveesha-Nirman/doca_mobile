@@ -14,7 +14,7 @@ class ApiException implements Exception {
   final String message;
 
   ApiException(this.statusCode, this.message);
-// Store the HTTP status code and message for a failed API request.
+
   @override
   String toString() => message;
 }
@@ -27,11 +27,7 @@ class ApiService {
 
   String get _baseUrl {
     if (_envBaseUrl.isNotEmpty) return _envBaseUrl;
-    if (kIsWeb) return 'http://localhost:5000/api';
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:5000/api';
-    }
-    return 'http://localhost:5000/api';
+    return 'https://doca-backend-prod.vercel.app/api';
   }
 
   Future<HeaderMap> _authHeaders() async {
@@ -148,12 +144,11 @@ class ApiService {
       headers: headers,
     );
     return _parseResponse(response);
-  }// Choose the API address, add authentication headers, and parse server responses.
-// Provide requests for account setup, profile updates, and following users.
+  }
 
   // ==================== POSTS & LINKED JOURNEYS ====================
 
-Future<JsonList> getPosts({
+  Future<JsonList> getPosts({
     String tab = 'forYou',
     String query = '',
     String? status,
@@ -205,7 +200,7 @@ Future<JsonList> getPosts({
     return (data['posts'] as JsonList?) ?? [];
   }
 
-Future<JsonMap> getPostById(String postId) async {
+  Future<JsonMap> getPostById(String postId) async {
     final headers = await _optionalAuthHeaders();
     final response = await http.get(
       Uri.parse('$_baseUrl/posts/$postId'),
@@ -213,6 +208,7 @@ Future<JsonMap> getPostById(String postId) async {
     );
     return _parseResponse(response);
   }
+
   Future<JsonList> getMyPosts({bool onlyRoots = false}) async {
     final headers = await _authHeaders();
     final uri = Uri.parse('$_baseUrl/posts/mine').replace(
@@ -352,11 +348,10 @@ Future<JsonMap> getPostById(String postId) async {
     );
     return _parseResponse(response);
   }
-// Fetch posts using the selected feed, filters, and sorting options.
-// Handle post creation, updates, deletion, voting, sharing, and journey retrieval.
+
   // ==================== COMMENTS & REACTIONS ====================
 
- Future<JsonMap> getComments(String postId, {String sort = 'newest'}) async {
+  Future<JsonMap> getComments(String postId, {String sort = 'newest'}) async {
     final headers = await _optionalAuthHeaders();
     final uri = Uri.parse('$_baseUrl/posts/$postId/comments').replace(
       queryParameters: {'sort': sort},
@@ -411,11 +406,16 @@ Future<JsonMap> getPostById(String postId) async {
       headers: headers,
     );
     return _parseResponse(response);
-  }// Load comments in the requested order and handle replies, votes, reactions, and deletion.
-// Include a parent comment ID when adding a reply.
-
-  // ==================== INBOX, REQUESTS & CHAT ====================
-
+  }
+Future<JsonMap> updateComment(String commentId, String body) async {
+    final headers = await _authHeaders();
+    final response = await http.patch(
+      Uri.parse('$_baseUrl/comments/$commentId'),
+      headers: headers,
+      body: jsonEncode({'body': body}),
+    );
+    return _parseResponse(response);
+  }
   Future<JsonMap> getNotifications() async {
     final headers = await _authHeaders();
     final response = await http.get(
@@ -522,9 +522,7 @@ Future<JsonMap> getPostById(String postId) async {
     );
     return _parseResponse(response);
   }
-// Load notifications, message requests, conversations, and chat messages.
-// Send messages with optional attachments, and handle message edits and deletion.
-// Require a signed-in user for each request.
+
   Future<void> registerFcmToken(String token) async {
     final headers = await _authHeaders();
     final response = await http.post(
@@ -544,6 +542,4 @@ Future<JsonMap> getPostById(String postId) async {
     );
     _parseResponse(response);
   }
-}// Handle backend requests for profiles, posts, comments, and chat.
-// Include the Firebase token where authentication is needed.
-// Decode JSON responses and report unsuccessful requests as API errors.
+}
