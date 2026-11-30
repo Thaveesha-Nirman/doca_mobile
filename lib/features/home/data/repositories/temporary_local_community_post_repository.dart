@@ -1,6 +1,7 @@
 import '../models/community_post.dart';
 import 'community_post_repository.dart';
 
+/// Provides temporary sample posts for the community feed.
 class TemporaryLocalCommunityPostRepository implements CommunityPostRepository {
   const TemporaryLocalCommunityPostRepository();
   @override
