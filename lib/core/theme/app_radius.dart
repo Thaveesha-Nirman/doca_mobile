@@ -6,3 +6,4 @@ abstract final class AppRadius {
   static const double xxl = 24;
   static const double pill = 999;
 }
+/// Defines the shared corner-radius values used throughout the app.
