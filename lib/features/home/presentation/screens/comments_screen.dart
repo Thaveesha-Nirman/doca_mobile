@@ -1,3 +1,5 @@
+/// Screen for viewing, sorting, posting, editing, replying to, and voting on post comments.
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
