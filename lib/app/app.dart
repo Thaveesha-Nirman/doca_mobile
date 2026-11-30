@@ -12,6 +12,7 @@ import '../core/theme/app_theme.dart';
 import '../features/auth/presentation/screens/auth_welcome_screen.dart';
 import '../features/auth/presentation/widgets/auth_assets.dart';
 import '../features/navigation/presentation/screens/main_navigation_screen.dart';
+/// Provides the core app setup, authentication routing, theming, and animated splash-screen dependencies.
 
 class DocaApp extends StatelessWidget {
   const DocaApp({super.key});
@@ -41,7 +42,7 @@ class DocaApp extends StatelessWidget {
     );
   }
 }
-
+/// Configures and launches the Doca application with its theme, scrolling behavior, transitions, and authentication gate.
 class _AuthGate extends StatefulWidget {
   const _AuthGate();
   /// Directs users to the appropriate screen based on their authentication state.
@@ -421,4 +422,5 @@ class _SplashArcPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _SplashArcPainter oldDelegate) =>
       oldDelegate.angle != angle;
-}/// Manages the animated splash screen and transitions users to the appropriate screen based on their authentication state.
+dev
+screen and transitions users to the appropriate screen based on their authentication state. main

@@ -16,6 +16,7 @@ const AndroidNotificationChannel _docaChannel = AndroidNotificationChannel(
   playSound: true,
 );
 
+// Initializes Firebase before processing a notification in the background.
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   if (Firebase.apps.isEmpty) {
@@ -96,8 +97,8 @@ class PushNotificationService {
         }
         onNotificationReceived?.call();
       });
-
-      // 5. Background tray tap -> app was minimized
+      
+      // Process a notification tap when the application was minimized.
       FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
         _dispatchTap(message.data);
       });

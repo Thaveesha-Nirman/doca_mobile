@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 
+/// Groups community topics, recovery stories, discussions, and regional updates.
 class ExploreScreen extends StatelessWidget {
   const ExploreScreen({super.key});
 
@@ -152,6 +153,7 @@ class ExploreScreen extends StatelessWidget {
     );
   }
 
+  // Search submissions currently log the query for debugging.
   Widget _buildSearchField() {
     return TextField(
       style: const TextStyle(color: AppColors.textPrimary),
@@ -195,6 +197,7 @@ class ExploreScreen extends StatelessWidget {
   }
 }
 
+/// Explains the limits of health information shared by community members.
 class _SafetyNotice extends StatelessWidget {
   const _SafetyNotice();
 
@@ -258,6 +261,7 @@ class _SectionHeading extends StatelessWidget {
   }
 }
 
+/// Displays a topic label and logs its selection when tapped.
 class _TopicChip extends StatelessWidget {
   const _TopicChip({required this.label});
 
@@ -295,6 +299,7 @@ class _TopicChip extends StatelessWidget {
   }
 }
 
+/// Displays an entry and delegates tap handling to its caller.
 class _ExploreItem extends StatelessWidget {
   const _ExploreItem({
     required this.icon,

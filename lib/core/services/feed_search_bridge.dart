@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 class FeedSearchBridge {
   FeedSearchBridge._();
+  // Provides one shared bridge for communication between application screens.
   static final FeedSearchBridge instance = FeedSearchBridge._();
 
   /// Fires whenever another tab (like Scan) wants Home to filter by a keyword.
@@ -11,6 +12,7 @@ class FeedSearchBridge {
   final ValueNotifier<int?> requestedTabIndex = ValueNotifier<int?>(null);
 
   void openHomeWithSearch(String query) {
+    // Cleans the keyword before sending it to the Home feed.
     final clean = query.trim();
     if (clean.isEmpty) return;
 

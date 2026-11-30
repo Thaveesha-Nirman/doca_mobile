@@ -20,6 +20,7 @@ import 'alias_setup_screen.dart';
 
 enum AuthFlowPage { login, welcome, signUp }
 
+/// Presents the welcome screen and its sign-up and login flows.
 class AuthWelcomeScreen extends StatefulWidget {
   const AuthWelcomeScreen({
     super.key,
@@ -69,7 +70,7 @@ class _AuthWelcomeScreenState extends State<AuthWelcomeScreen>
 
   late final AnimationController _entranceController;
   late final AnimationController _breatheController;
-  // Single continuous morph axis: -1.0 = Log In, 0.0 = Welcome, +1.0 = Sign Up
+  // The transition value runs from login (-1) through welcome (0) to sign-up (1).
   late final AnimationController _morphController;
   late final AnimationController _arrowPopController;
   late final AnimationController _cursorController;
@@ -586,7 +587,7 @@ class _AuthWelcomeScreenState extends State<AuthWelcomeScreen>
     final distance = (targetVal - _morphController.value).abs();
     final durationMs = (distance * 380).round().clamp(180, 500);
 
-    // Pause idle tickers while morphing so GPU focuses 100% on the 120fps slide
+    // Pause idle animations while the user moves between screens.
     _breatheController.stop();
     _arrowPopController.stop();
     _cursorController.stop();
@@ -667,7 +668,7 @@ class _AuthWelcomeScreenState extends State<AuthWelcomeScreen>
         .clamp(_dragMinBound, _dragMaxBound);
     _morphController.value = next;
 
-    // Subtle detent tick right as the thumb crosses the page-switch threshold
+    // Give haptic feedback when the drag crosses the page-switch threshold.
     final crossed = (next - _dragStartValue).abs() >= 0.28;
     if (crossed != _didTickDragThreshold) {
       _didTickDragThreshold = crossed;
@@ -2000,6 +2001,7 @@ class _FloatingHeroAsset extends StatelessWidget {
   }
 }
 
+/// Draws the fallback logo mark for the welcome screen.
 class _FallbackLogoMark extends StatelessWidget {
   const _FallbackLogoMark();
 

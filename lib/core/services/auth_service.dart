@@ -4,8 +4,10 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthService {
   AuthService._();
+  // Creates a single authentication service shared throughout the application.
   static final AuthService instance = AuthService._();
 
+  // Connects this service to the Firebase Authentication instance.
   final FirebaseAuth _auth = FirebaseAuth.instance;
   bool _googleInitialized = false;
 
