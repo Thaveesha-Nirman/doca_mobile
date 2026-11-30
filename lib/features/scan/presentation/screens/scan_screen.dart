@@ -1,3 +1,4 @@
+// Handles image capture, on-device acne analysis, and scan result presentation.
 import 'dart:io';
 
 import 'package:flutter/services.dart';
