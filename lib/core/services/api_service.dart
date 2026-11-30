@@ -25,11 +25,13 @@ class ApiService {
 
   static const String _envBaseUrl = String.fromEnvironment('API_BASE_URL');
 
+    // Uses the configured API URL or connects to the production backend.
   String get _baseUrl {
     if (_envBaseUrl.isNotEmpty) return _envBaseUrl;
     return 'https://doca-backend-prod.vercel.app/api';
   }
 
+    // Creates request headers using the signed-in user's Firebase token.
   Future<HeaderMap> _authHeaders() async {
     final token = await AuthService.instance.getIdToken();
     if (token == null) {
@@ -50,6 +52,7 @@ class ApiService {
     return headers;
   }
 
+    // Converts successful responses into JSON and handles failed requests.
   JsonMap _parseResponse(http.Response response) {
     final body = response.body.isNotEmpty
         ? jsonDecode(response.body) as JsonMap
@@ -67,6 +70,7 @@ class ApiService {
 
   // ==================== AUTH & PROFILE ====================
 
+    // Authentication, onboarding, and user profile API requests.
   Future<JsonMap> syncUser() async {
     final headers = await _authHeaders();
     final response = await http.post(
