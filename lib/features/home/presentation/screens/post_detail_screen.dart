@@ -13,6 +13,7 @@ import '../widgets/share_post_sheet.dart';
 import 'create_post_screen.dart';
 import 'journey_timeline_screen.dart';
 
+/// Displays a post's details and manages its interactive state.
 class PostDetailScreen extends StatefulWidget {
   const PostDetailScreen({
     required this.postId,
@@ -27,6 +28,7 @@ class PostDetailScreen extends StatefulWidget {
   State<PostDetailScreen> createState() => _PostDetailScreenState();
 }
 
+/// Holds the post, comments, loading states, and input controls for the detail screen.
 class _PostDetailScreenState extends State<PostDetailScreen> {
   final TextEditingController _inputController = TextEditingController();
   final FocusNode _commentFocusNode = FocusNode();

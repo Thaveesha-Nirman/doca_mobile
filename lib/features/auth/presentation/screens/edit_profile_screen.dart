@@ -48,6 +48,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
+  // Validates the entered profile details and saves them through the API
   Future<void> _save() async {
     final alias = _aliasController.text.trim();
     if (alias.length < 3) {

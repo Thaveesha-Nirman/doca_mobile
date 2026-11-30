@@ -1,3 +1,4 @@
+// Bottom sheet widget for sharing community posts.
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';

@@ -27,7 +27,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   DateTime? _lastBackPressed;
   int _unreadBadgeCount = 0;
   Timer? _syncTimer;
-
+  // Keep this screen order aligned with the bottom navigation destinations.
   static const _screens = [
     HomeScreen(),
     InboxScreen(),
@@ -48,6 +48,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     });
 
     _refreshUnread();
+    // Refresh unread counts periodically while the navigation shell is active
     _syncTimer = Timer.periodic(
       const Duration(seconds: 8),
       (_) => _refreshUnread(),
@@ -111,6 +112,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     SystemNavigator.pop();
   }
 
+  // Combines unread notification and message counts for the inbox badge
   Future<void> _refreshUnread() async {
     try {
       final res = await ApiService.instance.getNotifications();
@@ -122,6 +124,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     } catch (_) {}
   }
 
+  // Open the screen related to the tapped notification
   void _handleNotificationTap(Map<String, dynamic> data) {
     if (!mounted) return;
 
@@ -130,7 +133,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final actorUid = (data['actorUid'] ?? '').toString().trim();
     final actorAlias = (data['actorAlias'] ?? 'Anonymous').toString().trim();
 
-    final isPostType = type == 'post_upvote' ||
+    final isPostType =
+        type == 'post_upvote' ||
         type == 'post_share' ||
         type == 'comment' ||
         type == 'reply' ||
@@ -150,9 +154,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
     if (isPostType && refId.isNotEmpty) {
       Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => PostDetailScreen(postId: refId),
-        ),
+        MaterialPageRoute(builder: (_) => PostDetailScreen(postId: refId)),
       );
       return;
     }
@@ -177,6 +179,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     _selectTab(1);
   }
 
+  // Show the unread count on the inbox icon
   Widget _buildInboxIcon(bool selected) {
     final icon = Icon(
       selected ? Icons.chat_bubble_rounded : Icons.chat_bubble_outline_rounded,
@@ -185,9 +188,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     if (_unreadBadgeCount <= 0) return icon;
 
     return Badge(
-      label: Text(
-        _unreadBadgeCount > 99 ? '99+' : '$_unreadBadgeCount',
-      ),
+      label: Text(_unreadBadgeCount > 99 ? '99+' : '$_unreadBadgeCount'),
       child: icon,
     );
   }
@@ -202,10 +203,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        body: IndexedStack(
-          index: _selectedIndex,
-          children: _screens,
-        ),
+        body: IndexedStack(index: _selectedIndex, children: _screens),
         bottomNavigationBar: NavigationBar(
           backgroundColor: AppColors.surface,
           indicatorColor: AppColors.primary.withValues(alpha: 0.2),

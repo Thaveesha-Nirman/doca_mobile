@@ -2,18 +2,21 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 
+/// Provides the shared Material 3 theme using Doca's colour tokens.
 abstract final class AppTheme {
+  /// Builds the dark theme
   static ThemeData get dark {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      brightness: Brightness.dark,
-    ).copyWith(
-      primary: AppColors.primary,
-      secondary: AppColors.secondary,
-      surface: AppColors.surface,
-      error: AppColors.error,
-    );// Generate a dark colour scheme from the primary colour,
-// then apply Doca's shared colours for accents, surfaces, and errors.
+    // Starts with the primary brand color, then applies the app's color tokens
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.primary,
+          brightness: Brightness.dark,
+        ).copyWith(
+          primary: AppColors.primary,
+          secondary: AppColors.secondary,
+          surface: AppColors.surface,
+          error: AppColors.error,
+        );
 
     return ThemeData(
       useMaterial3: true,
@@ -27,5 +30,4 @@ abstract final class AppTheme {
       ),
     );
   }
-}// Build the app's dark Material 3 theme using the shared Doca colours.
-// Apply consistent background, divider, and text colours across screens.
+}

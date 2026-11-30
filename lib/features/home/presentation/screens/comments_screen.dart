@@ -7,6 +7,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../data/models/community_post.dart';
 
+// Displays a post's comments and lets users add a comment.
 class CommentsScreen extends StatefulWidget {
   const CommentsScreen({
     required this.post,
@@ -21,6 +22,7 @@ class CommentsScreen extends StatefulWidget {
   State<CommentsScreen> createState() => _CommentsScreenState();
 }
 
+// Holds the comments screen state, including loading, replies and sorting.
 class _CommentsScreenState extends State<CommentsScreen> {
   final TextEditingController _inputController = TextEditingController();
   List<PostComment> _comments = [];
@@ -28,7 +30,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
   bool _isLoading = true;
   bool _isSending = false;
   PostComment? _replyingTo;
-  String _sortBy = 'newest'; // newest | oldest | mostUpvoted | leastUpvoted
+  String _sortBy = 'newest'; // newest, oldest, mostUpvoted, leastUpvoted
 
   String get _sortLabel {
     switch (_sortBy) {
@@ -57,6 +59,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
     super.dispose();
   }
 
+// Loads comments for this post from the API and updates the screen.
   Future<void> _loadComments() async {
     setState(() => _isLoading = true);
     try {
@@ -84,6 +87,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
     }
   }
 
+// Sends the comment or reply, then reloads the comments for this post.
   Future<void> _sendComment() async {
     final text = _inputController.text.trim();
     if (text.isEmpty || _isSending) return;
@@ -108,6 +112,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
     }
   }
 
+// Submits a vote for a comment and refreshes the comment list.
   Future<void> _voteComment(PostComment comment, String type) async {
     try {
       await ApiService.instance.voteComment(comment.id, type);
@@ -120,6 +125,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
     }
   }
 
+// Confirms deletion of a comment or reply before proceeding.
   Future<void> _deleteComment(PostComment comment, {required bool isReply}) async {
     final hasReplies = !isReply && comment.replies.isNotEmpty;
     final confirm = await showDialog<bool>(
@@ -604,6 +610,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
   }
 }
 
+/// Paints the connecting line beside a comment reply.
 class _ReplyLinePainter extends CustomPainter {
   const _ReplyLinePainter({
     required this.isLast,

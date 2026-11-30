@@ -51,6 +51,7 @@ Future<void> _openOriginalPost(CommunityPost post) async {
     await _loadData();
   }
 }
+  // Loads this user's public profile, posts, and message request status
   Future<void> _loadData() async {
     setState(() {
       _isLoading = true;

@@ -1,3 +1,4 @@
+// Full-screen viewer for post photos.
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';

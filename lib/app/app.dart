@@ -10,6 +10,7 @@ import '../core/theme/app_theme.dart';
 import '../features/auth/presentation/screens/auth_welcome_screen.dart';
 import '../features/navigation/presentation/screens/main_navigation_screen.dart';
 
+// The main widget for the Doca app.
 class DocaApp extends StatelessWidget {
   const DocaApp({super.key});
 
@@ -39,6 +40,7 @@ class DocaApp extends StatelessWidget {
   }
 }
 
+// Checks the user's authentication state and selects the starting screen.
 class _AuthGate extends StatefulWidget {
   const _AuthGate();
 
@@ -46,6 +48,7 @@ class _AuthGate extends StatefulWidget {
   State<_AuthGate> createState() => _AuthGateState();
 }
 
+// Manages the authentication check when the app starts.
 class _AuthGateState extends State<_AuthGate> {
   @override
   void initState() {
