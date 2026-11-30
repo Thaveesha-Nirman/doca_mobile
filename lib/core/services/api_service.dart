@@ -9,6 +9,7 @@ typedef HeaderMap = Map<String, String>;
 typedef JsonMap = Map<String, dynamic>;
 typedef JsonList = List<dynamic>;
 
+// Represents an unsuccessful API request with its status code and message.
 class ApiException implements Exception {
   final int statusCode;
   final String message;
@@ -21,10 +22,12 @@ class ApiException implements Exception {
 
 class ApiService {
   ApiService._();
+    // Provides one shared API service for all application features.
   static final ApiService instance = ApiService._();
 
   static const String _envBaseUrl = String.fromEnvironment('API_BASE_URL');
 
+    // Uses the environment URL when available or falls back to the production API.
   String get _baseUrl {
     if (_envBaseUrl.isNotEmpty) return _envBaseUrl;
     return 'https://doca-backend-prod.vercel.app/api';
