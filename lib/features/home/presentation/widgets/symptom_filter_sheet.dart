@@ -1,8 +1,7 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radius.dart';
-import '../../../../core/theme/app_spacing.dart';
 
 class FeedFilterState {
   const FeedFilterState({
@@ -84,7 +83,7 @@ const List<(String, String)> kSortOptions = [
   ('journeys', 'Most Updates'),
 ];
 
-/// Sleek single-row horizontal chip bar placed right below For You / Following
+/// Sleek single-row horizontal chip bar matching Doca's clean white/orange theme
 class QuickSymptomFilterBar extends StatelessWidget {
   const QuickSymptomFilterBar({
     required this.filters,
@@ -98,6 +97,7 @@ class QuickSymptomFilterBar extends StatelessWidget {
   final VoidCallback onOpenAllFilters;
 
   void _toggleSymptom(String key) {
+    HapticFeedback.selectionClick();
     final next = Set<String>.from(filters.symptoms);
     if (next.contains(key)) {
       next.remove(key);
@@ -110,13 +110,11 @@ class QuickSymptomFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 46,
+      height: 44,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: 6,
-        ),
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
         children: [
           _quickChip(
             label: filters.hasAny
@@ -124,36 +122,48 @@ class QuickSymptomFilterBar extends StatelessWidget {
                 : 'Filters',
             icon: Icons.tune_rounded,
             selected: filters.hasAny,
-            onTap: onOpenAllFilters,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onOpenAllFilters();
+            },
           ),
           const SizedBox(width: 8),
           _quickChip(
             label: 'Healed',
             icon: Icons.verified_outlined,
             selected: filters.status == 'Healed',
-            onTap: () => onFiltersChanged(
-              filters.status == 'Healed'
-                  ? filters.copyWith(clearStatus: true)
-                  : filters.copyWith(status: 'Healed'),
-            ),
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onFiltersChanged(
+                filters.status == 'Healed'
+                    ? filters.copyWith(clearStatus: true)
+                    : filters.copyWith(status: 'Healed'),
+              );
+            },
           ),
           const SizedBox(width: 8),
           _quickChip(
             label: 'With Photos',
             icon: Icons.photo_outlined,
             selected: filters.hasPhotosOnly,
-            onTap: () => onFiltersChanged(
-              filters.copyWith(hasPhotosOnly: !filters.hasPhotosOnly),
-            ),
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onFiltersChanged(
+                filters.copyWith(hasPhotosOnly: !filters.hasPhotosOnly),
+              );
+            },
           ),
           const SizedBox(width: 8),
           _quickChip(
             label: 'Journeys',
             icon: Icons.timeline_rounded,
             selected: filters.journeysOnly,
-            onTap: () => onFiltersChanged(
-              filters.copyWith(journeysOnly: !filters.journeysOnly),
-            ),
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onFiltersChanged(
+                filters.copyWith(journeysOnly: !filters.journeysOnly),
+              );
+            },
           ),
           const SizedBox(width: 8),
           ...kSymptomOptions.take(5).map((opt) {
@@ -178,18 +188,23 @@ class QuickSymptomFilterBar extends StatelessWidget {
     required bool selected,
     required VoidCallback onTap,
   }) {
-    return InkWell(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.pill),
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOutCubic,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           color: selected
-              ? AppColors.primary.withValues(alpha: 0.2)
-              : AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
+              ? AppColors.primary.withValues(alpha: 0.11)
+              : const Color(0xFFF6F5F2),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: selected ? AppColors.primary : AppColors.border,
+            color: selected
+                ? AppColors.primary.withValues(alpha: 0.45)
+                : const Color(0xFFE8E5DF),
+            width: 0.9,
           ),
         ),
         child: Row(
@@ -199,16 +214,16 @@ class QuickSymptomFilterBar extends StatelessWidget {
               Icon(
                 icon,
                 size: 14,
-                color: selected ? AppColors.primary : AppColors.textSecondary,
+                color: selected ? AppColors.primary : const Color(0xFF6B7280),
               ),
               const SizedBox(width: 5),
             ],
             Text(
               label,
               style: TextStyle(
-                color: selected ? AppColors.primary : AppColors.textPrimary,
-                fontSize: 12,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected ? AppColors.primary : const Color(0xFF2B2F36),
+                fontSize: 12.5,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
               ),
             ),
           ],
@@ -226,9 +241,9 @@ Future<FeedFilterState?> showSymptomFilterSheet({
   return showModalBottomSheet<FeedFilterState>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.surface,
+    backgroundColor: const Color(0xFFFFFFFF),
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     builder: (_) => _SymptomFilterSheetBody(initial: initial),
   );
@@ -245,6 +260,12 @@ class _SymptomFilterSheetBody extends StatefulWidget {
 }
 
 class _SymptomFilterSheetBodyState extends State<_SymptomFilterSheetBody> {
+  static const Color _canvasColor = Color(0xFFFFFFFF);
+  static const Color _dividerColor = Color(0xFFECEAE6);
+  static const Color _inkPrimary = Color(0xFF0F1419);
+  static const Color _inkBody = Color(0xFF2B2F36);
+  static const Color _inkMuted = Color(0xFF6B7280);
+
   late FeedFilterState _draft;
 
   @override
@@ -260,15 +281,16 @@ class _SymptomFilterSheetBodyState extends State<_SymptomFilterSheetBody> {
     );
   }
 
-  Widget _sectionTitle(String text) {
+  Widget _sectionLabel(String text) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Text(
-        text,
+        text.toUpperCase(),
         style: const TextStyle(
-          color: AppColors.textPrimary,
-          fontSize: 14,
-          fontWeight: FontWeight.w800,
+          color: _inkMuted,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.6,
         ),
       ),
     );
@@ -279,27 +301,94 @@ class _SymptomFilterSheetBodyState extends State<_SymptomFilterSheetBody> {
     required bool selected,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.pill),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8.5),
         decoration: BoxDecoration(
           color: selected
-              ? AppColors.primary.withValues(alpha: 0.22)
-              : AppColors.surfaceElevated,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
+              ? AppColors.primary.withValues(alpha: 0.11)
+              : const Color(0xFFF6F5F2),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? AppColors.primary : AppColors.border,
+            color: selected
+                ? AppColors.primary.withValues(alpha: 0.45)
+                : const Color(0xFFE8E5DF),
+            width: 0.95,
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? AppColors.primary : AppColors.textPrimary,
+            color: selected ? AppColors.primary : _inkBody,
             fontSize: 13,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _toggleRow({
+    required String title,
+    required String subtitle,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onChanged(!value);
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: _inkPrimary,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.15,
+                    ),
+                  ),
+                  const SizedBox(height: 2.5),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: _inkMuted,
+                      fontSize: 12.5,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Switch(
+              value: value,
+              onChanged: (next) {
+                HapticFeedback.selectionClick();
+                onChanged(next);
+              },
+              activeThumbColor: Colors.white,
+              activeTrackColor: AppColors.primary,
+              inactiveThumbColor: Colors.white,
+              inactiveTrackColor: const Color(0xFFE0DDD6),
+            ),
+          ],
         ),
       ),
     );
@@ -317,58 +406,64 @@ class _SymptomFilterSheetBodyState extends State<_SymptomFilterSheetBody> {
           children: [
             const SizedBox(height: 10),
             Container(
-              width: 40,
+              width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.border,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
+                color: const Color(0xFFE0DDD8),
+                borderRadius: BorderRadius.circular(2),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.md,
-                AppSpacing.md,
-                AppSpacing.sm,
-              ),
+              padding: const EdgeInsets.fromLTRB(18, 12, 12, 10),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.manage_search_rounded,
-                    color: AppColors.primary,
-                    size: 22,
-                  ),
-                  const SizedBox(width: 8),
                   const Expanded(
                     child: Text(
-                      'Filter by Symptoms',
+                      'Filter Feed',
                       style: TextStyle(
-                        color: AppColors.textPrimary,
+                        color: _inkPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
+                        letterSpacing: -0.35,
                       ),
                     ),
                   ),
-                  TextButton(
-                    onPressed: () {
-                      setState(() => _draft = const FeedFilterState());
-                    },
-                    child: const Text(
-                      'Reset',
-                      style: TextStyle(color: AppColors.textSecondary),
+                  if (_draft.hasAny)
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _draft = const FeedFilterState());
+                      },
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        child: Text(
+                          'Reset',
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
-            const Divider(color: AppColors.border, height: 1),
+            const Divider(color: _dividerColor, height: 1, thickness: 0.85),
+
+            // Filter sections
             Expanded(
               child: ListView(
                 controller: scrollController,
-                padding: const EdgeInsets.all(AppSpacing.lg),
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
                 children: [
                   // 1. Recovery Status
-                  _sectionTitle('Recovery Status'),
+                  _sectionLabel('Recovery Status'),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -403,10 +498,13 @@ class _SymptomFilterSheetBodyState extends State<_SymptomFilterSheetBody> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+
+                  const SizedBox(height: 22),
+                  const Divider(color: _dividerColor, height: 1, thickness: 0.8),
+                  const SizedBox(height: 18),
 
                   // 2. Symptoms (multi-select)
-                  _sectionTitle('Symptoms (select all that match)'),
+                  _sectionLabel('Symptoms'),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -430,10 +528,13 @@ class _SymptomFilterSheetBodyState extends State<_SymptomFilterSheetBody> {
                       );
                     }).toList(),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+
+                  const SizedBox(height: 22),
+                  const Divider(color: _dividerColor, height: 1, thickness: 0.8),
+                  const SizedBox(height: 18),
 
                   // 3. Body Area
-                  _sectionTitle('Body Area'),
+                  _sectionLabel('Body Area'),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -457,70 +558,37 @@ class _SymptomFilterSheetBodyState extends State<_SymptomFilterSheetBody> {
                       }),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+
+                  const SizedBox(height: 22),
+                  const Divider(color: _dividerColor, height: 1, thickness: 0.8),
+                  const SizedBox(height: 14),
 
                   // 4. Visual & Journey toggles
-                  _sectionTitle('Post Type'),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceElevated,
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Column(
-                      children: [
-                        SwitchListTile(
-                          value: _draft.hasPhotosOnly,
-                          onChanged: (val) => setState(
-                            () => _draft = _draft.copyWith(hasPhotosOnly: val),
-                          ),
-                          title: const Text(
-                            'With Photos Only',
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          subtitle: const Text(
-                            'Show posts with visual photos for easier comparison',
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 12,
-                            ),
-                          ),
-                          activeThumbColor: AppColors.primary,
-                        ),
-                        const Divider(color: AppColors.border, height: 1),
-                        SwitchListTile(
-                          value: _draft.journeysOnly,
-                          onChanged: (val) => setState(
-                            () => _draft = _draft.copyWith(journeysOnly: val),
-                          ),
-                          title: const Text(
-                            'Recovery Journeys Only',
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          subtitle: const Text(
-                            'Only show multi-step timelines with follow-up updates',
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 12,
-                            ),
-                          ),
-                          activeThumbColor: AppColors.primary,
-                        ),
-                      ],
+                  _sectionLabel('Post Type'),
+                  _toggleRow(
+                    title: 'With Photos Only',
+                    subtitle: 'Show posts with visual photos for comparison',
+                    value: _draft.hasPhotosOnly,
+                    onChanged: (val) => setState(
+                      () => _draft = _draft.copyWith(hasPhotosOnly: val),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  const Divider(color: _dividerColor, height: 1, thickness: 0.7),
+                  _toggleRow(
+                    title: 'Recovery Journeys Only',
+                    subtitle: 'Show multi-step timelines with follow-up updates',
+                    value: _draft.journeysOnly,
+                    onChanged: (val) => setState(
+                      () => _draft = _draft.copyWith(journeysOnly: val),
+                    ),
+                  ),
+
+                  const SizedBox(height: 18),
+                  const Divider(color: _dividerColor, height: 1, thickness: 0.8),
+                  const SizedBox(height: 18),
 
                   // 5. Sort Results
-                  _sectionTitle('Sort Results By'),
+                  _sectionLabel('Sort By'),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -541,24 +609,44 @@ class _SymptomFilterSheetBodyState extends State<_SymptomFilterSheetBody> {
               ),
             ),
 
-            // Apply button bar
-            SafeArea(
-              top: false,
-              child: Container(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: const BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border(top: BorderSide(color: AppColors.border)),
+            // Clean Apply Bar
+            Container(
+              decoration: const BoxDecoration(
+                color: _canvasColor,
+                border: Border(
+                  top: BorderSide(color: _dividerColor, width: 0.85),
                 ),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: () => Navigator.of(context).pop(_draft),
-                    child: Text(
-                      _draft.hasAny
-                          ? 'Show Matching Posts (${_draft.activeCount} active)'
-                          : 'Show All Posts',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
+                  child: Material(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(14),
+                    child: InkWell(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.of(context).pop(_draft);
+                      },
+                      borderRadius: BorderRadius.circular(14),
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: Center(
+                          child: Text(
+                            _draft.hasAny
+                                ? 'Show Matching Posts (${_draft.activeCount} active)'
+                                : 'Show All Posts',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.1,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
