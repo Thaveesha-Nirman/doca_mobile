@@ -17,6 +17,7 @@ abstract final class AppTheme {
           surface: AppColors.surface,
           error: AppColors.error,
         );
+    // Combines the generated color scheme and shared tokens into the final dark theme.
 
     return ThemeData(
       useMaterial3: true,
@@ -31,3 +32,4 @@ abstract final class AppTheme {
     );
   }
 }
+// AppTheme centralizes the app's Material 3 theme configuration.
