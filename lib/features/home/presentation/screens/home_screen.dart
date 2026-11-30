@@ -1,3 +1,4 @@
+// Home feed layout and post list screen.
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
