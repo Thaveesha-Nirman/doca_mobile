@@ -1129,4 +1129,4 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
       ),
     );
   }
-}
+}/// Manages the app’s primary screens with an animated, collapsible liquid-glass navigation bar.
