@@ -241,6 +241,4 @@ Future<void> unregisterToken() async {
       payload: payload,
     );
   }
-}// Set up mobile notifications, show alerts, and handle notification taps.
-// Save tap details until navigation is ready and sync the device token with the backend.
-// On logout, clear notifications and try to unregister the token without blocking sign-out.
+}
