@@ -130,4 +130,4 @@ abstract final class AppTheme {
 
   // Temporary alias so existing main.dart references work immediately
   static ThemeData get dark => light;
-}
+}/// Defines the shared Material 3 theme and component styles used throughout the app.
