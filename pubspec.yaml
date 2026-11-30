@@ -32,6 +32,8 @@ dependencies:
     sdk: flutter
   flutter_web_plugins:
     sdk: flutter
+  tflite_flutter: ^0.12.1
+  image: ^4.2.0  
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
@@ -49,6 +51,7 @@ dependencies:
   open_filex: ^5.0.0
   path_provider: ^2.1.6
 dev_dependencies:
+  flutter_launcher_icons: ^0.14.3 
   flutter_test:
     sdk: flutter
 
@@ -69,6 +72,7 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/models/acne_model.tflite
     # keep any existing asset lines (like your .tflite model) right under here with 4 spaces
   # To add assets to your application, add an assets section, like this:
   # assets:
@@ -100,3 +104,9 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/images/doca_logo.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/images/doca_logo.png"

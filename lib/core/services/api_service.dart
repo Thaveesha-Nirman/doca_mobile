@@ -27,11 +27,7 @@ class ApiService {
 
   String get _baseUrl {
     if (_envBaseUrl.isNotEmpty) return _envBaseUrl;
-    if (kIsWeb) return 'http://localhost:5000/api';
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://127.0.0.1:5000/api';
-    }
-    return 'http://localhost:5000/api';
+    return 'https://doca-backend-prod.vercel.app/api';
   }
 
   Future<HeaderMap> _authHeaders() async {
@@ -411,9 +407,15 @@ class ApiService {
     );
     return _parseResponse(response);
   }
-
-  // ==================== INBOX, REQUESTS & CHAT ====================
-
+Future<JsonMap> updateComment(String commentId, String body) async {
+    final headers = await _authHeaders();
+    final response = await http.patch(
+      Uri.parse('$_baseUrl/comments/$commentId'),
+      headers: headers,
+      body: jsonEncode({'body': body}),
+    );
+    return _parseResponse(response);
+  }
   Future<JsonMap> getNotifications() async {
     final headers = await _authHeaders();
     final response = await http.get(

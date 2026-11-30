@@ -1,8 +1,7 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_radius.dart';
-import '../../../../core/theme/app_spacing.dart';
 import '../../data/models/community_post.dart';
 
 Future<String?> showSharePostSheet({
@@ -15,9 +14,9 @@ Future<String?> showSharePostSheet({
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.surface,
+    backgroundColor: const Color(0xFFFFFFFF),
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
     ),
     builder: (ctx) => _SharePostSheetBody(
       userAlias: userAlias,
@@ -46,6 +45,19 @@ class _SharePostSheetBody extends StatefulWidget {
 }
 
 class _SharePostSheetBodyState extends State<_SharePostSheetBody> {
+  static const Color _dividerColor = Color(0xFFECEAE6);
+  static const Color _inkPrimary = Color(0xFF0F1419);
+  static const Color _inkMuted = Color(0xFF6B7280);
+
+  static const List<Color> _avatarPalette = [
+    Color(0xFF2D6A4F),
+    Color(0xFF1D4E89),
+    Color(0xFF9C4A1A),
+    Color(0xFF5A3E7A),
+    Color(0xFF0F766E),
+    Color(0xFF8B2E4B),
+  ];
+
   late final TextEditingController _captionController;
 
   @override
@@ -60,16 +72,30 @@ class _SharePostSheetBodyState extends State<_SharePostSheetBody> {
     super.dispose();
   }
 
+  Color _avatarColorFor(String name) {
+    if (name.isEmpty) return _avatarPalette.first;
+    final sum = name.codeUnits.fold<int>(0, (acc, c) => acc + c);
+    return _avatarPalette[sum % _avatarPalette.length];
+  }
+
+  String _initialFor(String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return '?';
+    return trimmed.characters.first.toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
+    final avatarColor = _avatarColorFor(widget.userAlias);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
-        bottomInset + AppSpacing.lg,
+        18,
+        10,
+        18,
+        (keyboardInset > 0 ? keyboardInset : safeBottom) + 16,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -78,117 +104,149 @@ class _SharePostSheetBodyState extends State<_SharePostSheetBody> {
           // Drag handle
           Center(
             child: Container(
-              width: 40,
+              width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.border,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
+                color: const Color(0xFFE0DDD8),
+                borderRadius: BorderRadius.circular(2),
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: 14),
 
-          // Profile Avatar + Name row (FB style)
+          // Author Avatar + Name Row
           Row(
             children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.16),
+                  color: avatarColor.withValues(alpha: 0.13),
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.5),
+                    color: avatarColor.withValues(alpha: 0.22),
+                    width: 1.0,
                   ),
                 ),
-                child: const Icon(
-                  Icons.person_outline_rounded,
-                  color: AppColors.primary,
-                  size: 22,
+                alignment: Alignment.center,
+                child: Text(
+                  _initialFor(widget.userAlias),
+                  style: TextStyle(
+                    color: avatarColor,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: 11),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       widget.userAlias,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: AppColors.textPrimary,
+                        color: _inkPrimary,
                         fontSize: 15,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       widget.isEditing
                           ? 'Edit your share caption'
-                          : 'Public · Sharing to feed & followers',
+                          : 'Sharing to feed & followers',
                       style: const TextStyle(
-                        color: AppColors.textSecondary,
+                        color: _inkMuted,
                         fontSize: 12,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
                 ),
               ),
-              IconButton(
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(
-                  Icons.close_rounded,
-                  color: AppColors.textSecondary,
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    Navigator.of(context).pop();
+                  },
+                  borderRadius: BorderRadius.circular(18),
+                  child: const SizedBox(
+                    width: 34,
+                    height: 34,
+                    child: Icon(
+                      Icons.close_rounded,
+                      color: _inkMuted,
+                      size: 20,
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
 
-          // "Say something..." text input
+          const SizedBox(height: 14),
+
+          // Borderless Editorial Caption Input (zero global fill box conflict)
           TextField(
             controller: _captionController,
             autofocus: true,
             maxLines: 4,
             minLines: 2,
             maxLength: 500,
+            textCapitalization: TextCapitalization.sentences,
             style: const TextStyle(
-              color: AppColors.textPrimary,
+              color: _inkPrimary,
               fontSize: 15,
-              height: 1.4,
+              height: 1.44,
             ),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
+              isDense: true,
+              filled: false,
+              fillColor: Colors.transparent,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
               hintText: 'Say something about this...',
               hintStyle: TextStyle(
-                color: AppColors.textSecondary,
+                color: _inkMuted.withValues(alpha: 0.72),
                 fontSize: 15,
               ),
-              border: InputBorder.none,
-              counterStyle: TextStyle(
-                color: AppColors.textSecondary,
+              counterStyle: const TextStyle(
+                color: _inkMuted,
                 fontSize: 11,
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
 
-          // Mini preview of the post being shared
+          const SizedBox(height: 10),
+
+          // Clean Quoted Preview of the Original Post
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
             decoration: BoxDecoration(
-              color: AppColors.surfaceElevated,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: AppColors.border),
+              color: const Color(0xFFFAF9F7),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: _dividerColor, width: 0.9),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  widget.post.alias,
+                  '${widget.post.alias}  ·  ${widget.post.timeAgo}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: AppColors.textSecondary,
+                    color: _inkMuted,
                     fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -197,30 +255,54 @@ class _SharePostSheetBodyState extends State<_SharePostSheetBody> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: AppColors.textPrimary,
+                    color: _inkPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
+                    height: 1.3,
+                    letterSpacing: -0.15,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
 
-          // Share Now / Save Caption button
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: () {
+          const SizedBox(height: 16),
+
+          // Vibrant Orange Share / Save Button
+          Material(
+            color: AppColors.primary,
+            borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              onTap: () {
+                HapticFeedback.lightImpact();
                 Navigator.of(context).pop(_captionController.text.trim());
               },
-              icon: Icon(
-                widget.isEditing ? Icons.save_outlined : Icons.share_rounded,
-                size: 18,
-              ),
-              label: Text(
-                widget.isEditing ? 'Save Caption' : 'Share Now',
-                style: const TextStyle(fontWeight: FontWeight.w700),
+              borderRadius: BorderRadius.circular(14),
+              child: SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      widget.isEditing
+                          ? Icons.check_rounded
+                          : Icons.ios_share_rounded,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 7),
+                    Text(
+                      widget.isEditing ? 'Save Caption' : 'Share Now',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.1,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -229,24 +311,45 @@ class _SharePostSheetBodyState extends State<_SharePostSheetBody> {
     );
   }
 }
+
 Future<bool> showRemoveShareDialog(BuildContext context) async {
+  HapticFeedback.selectionClick();
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Remove shared post?'),
+      backgroundColor: const Color(0xFFFFFFFF),
+      title: const Text(
+        'Remove shared post?',
+        style: TextStyle(
+          color: Color(0xFF0F1419),
+          fontWeight: FontWeight.w800,
+          fontSize: 17,
+        ),
+      ),
       content: const Text(
         'Do you want to remove your shared post from the feed and your profile?',
+        style: TextStyle(
+          color: Color(0xFF6B7280),
+          fontSize: 13.5,
+          height: 1.45,
+        ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('No'),
+          child: const Text(
+            'Cancel',
+            style: TextStyle(color: Color(0xFF6B7280)),
+          ),
         ),
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(true),
           child: const Text(
-            'Yes, Remove',
-            style: TextStyle(color: Colors.redAccent),
+            'Remove',
+            style: TextStyle(
+              color: Colors.redAccent,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],
