@@ -16,3 +16,4 @@ abstract final class AppMotion {
 
   static const Curve standardCurve = Curves.easeOutCubic;
 }
+/// Defines the shared animation durations and easing curve used throughout the app.
