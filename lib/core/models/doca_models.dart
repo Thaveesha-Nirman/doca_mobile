@@ -1,3 +1,4 @@
+/// Formats a timestamp as elapsed time for display in the feed.
 String formatTimeAgo(String? isoDate) {
   if (isoDate == null || isoDate.isEmpty) return 'Just now';
   final date = DateTime.tryParse(isoDate)?.toLocal();
@@ -109,6 +110,7 @@ class UserProfile {
   }
 }
 
+/// Represents a comment with its reactions and nested replies.
 class PostComment {
   const PostComment({
     required this.id,
@@ -223,6 +225,7 @@ class AppNotification {
   }
 }
 
+/// Summarizes a conversation for the inbox, including its unread count.
 class ChatConversation {
   const ChatConversation({
     required this.id,
@@ -271,7 +274,7 @@ class ChatAttachment {
   final String name;
   final String mimeType;
   final int size;
-  final String data; // base64
+  final String data; // Base64-encoded attachment contents.
 
   bool get isImage => type == 'image';
   bool get isPdf =>
@@ -329,6 +332,7 @@ class ChatMessage {
   final DateTime? seenAt;
 
   bool get isSeen => seenAt != null;
+  // A read receipt also confirms delivery.
   bool get isDelivered => deliveredAt != null || seenAt != null;
   String get sentClockTime =>
       createdAt != null ? formatClockTime(createdAt) : timeAgo;
