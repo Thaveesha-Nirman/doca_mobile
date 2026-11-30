@@ -38,6 +38,7 @@ class _DockTiltFrame {
   final double skewX;
 }
 
+/// Hosts the app screens and their collapsible navigation dock.
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({
     super.key,
@@ -97,7 +98,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
   static const double _maxTiltRad = 0.042;
   static const double _maxSkewX = 0.045;
 
-  // Forceful drag-down-to-collapse thresholds (safe against accidental tap jitter)
+  // Require a deliberate downward drag before collapsing the dock.
   static const double _collapseStartDyPx = 16.0;
   static const double _collapsePullDistancePx = 48.0;
   static const double _collapseFlickVelocityPxPerSec = 440.0;
@@ -189,7 +190,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
       ValueNotifier<_DockTiltFrame>(_DockTiltFrame.rest);
 
   late final Ticker _ticker;
-  // Continuous morph axis: 0.0 = full GlassTabBar, 1.0 = collapsed mini corner button
+  // Animation progress runs from the full tab bar at 0 to the corner button at 1.
   late final AnimationController _collapseController;
 
   // Grounded dock tilt springs
@@ -475,7 +476,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
     final restRect = box.localToGlobal(Offset.zero) & box.size;
     if (!restRect.contains(event.position)) return;
 
-    // Cancel rebound & coast springs so thumb grabs live control cleanly
+    // Stop the release animations when the user touches the dock again.
     _springX = null;
     _springY = null;
     _springTilt = null;
@@ -496,7 +497,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
     _velocityTracker = VelocityTracker.withKind(PointerDeviceKind.touch)
       ..addPosition(event.timeStamp, event.position);
 
-    // Sync shadow slider to current resting tab on touch down
+    // Start tracking the drag from the currently selected tab.
     _sliderPos = _currentIndex.toDouble();
     _sliderTargetPos = _sliderPos;
     _sliderVel = 0.0;
