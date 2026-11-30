@@ -1,5 +1,6 @@
 import '../../../../core/models/doca_models.dart';
 
+/// Represents a community feed item with post content, journey details, and optional share information.
 class CommunityPost {
   const CommunityPost({
     this.id = '',
@@ -57,7 +58,7 @@ class CommunityPost {
   final bool isSensitive;
   final List<String> matchedTerms;
 
-  // Facebook-style shared post metadata
+  // Store who shared the post, when they shared it, and their caption.
   final String? shareId;
   final String? sharedByUid;
   final String? sharedByAlias;
@@ -68,6 +69,7 @@ class CommunityPost {
   bool get isSharedPost =>
       sharedByAlias != null && sharedByAlias!.trim().isNotEmpty;
 
+  	/// Reads a post from the API response and uses defaults for missing fields.
   factory CommunityPost.fromJson(Map<String, dynamic> json) {
     final rawImages = json['images'];
     final parsedImages = rawImages is List
@@ -117,6 +119,7 @@ class CommunityPost {
     );
   }
 
+  	/// Refreshes post details while retaining the feed item identity and share information.
   CommunityPost withUpdatedPostData(CommunityPost fresh) {
     return CommunityPost(
       id: id,
@@ -151,6 +154,7 @@ class CommunityPost {
     );
   }
 
+  /// Copies the post with selected changes. Pass clearUserVote to remove the current vote.
   CommunityPost copyWith({
     String? title,
     String? body,
