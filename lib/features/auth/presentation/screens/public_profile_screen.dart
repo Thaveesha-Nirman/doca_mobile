@@ -481,4 +481,6 @@ shareCaption: _activeTab == 1 ? post.shareCaption : '',
       ),
     );
   }
-}
+}// Show a user's public profile, journeys, and shared posts.
+// Allow following the user and sending or accepting a message request.
+// For accepted requests, direct the user to Inbox to chat.

@@ -153,4 +153,6 @@ class _AuthGateState extends State<_AuthGate> {
       ),
     );
   }
-}
+}// Restore the saved session and choose the starting screen.
+// Show welcome when there is no session, the account is rejected, or the profile is missing.
+// Otherwise, open the main screen, including when profile checks fail temporarily.

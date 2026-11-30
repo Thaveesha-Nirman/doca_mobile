@@ -55,7 +55,9 @@ class _DemographicsSetupScreenState extends State<DemographicsSetupScreen> {
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
-  }
+  }// Check that the age is between 13 and 120, then save the onboarding details.
+// Open the main screen after saving and remove the earlier setup screens.
+// If saving fails, show the error and allow another attempt.
 
   @override
   void dispose() {
@@ -172,4 +174,5 @@ class _DemographicsSetupScreenState extends State<DemographicsSetupScreen> {
       ),
     );
   }
-}
+}// This screen collects the user's age and gender to finish setting up their profile.
+// After the details are saved, the user is taken to the main screen.

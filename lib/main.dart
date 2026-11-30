@@ -20,4 +20,5 @@ Future<void> main() async {
   }
 
   runApp(const DocaApp());
-}
+}// Initialize Flutter and Firebase before starting the app.
+// Set up notification handling on non-web platforms, then launch DocaApp.

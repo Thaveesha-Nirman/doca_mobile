@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-/// Shared the color tokens for the dark interface.
+/// Shared colour tokens keep the dark interface consistent across screens.
 abstract final class AppColors {
   // Backgrounds and cards
   static const background = Color(0xFF080B14);

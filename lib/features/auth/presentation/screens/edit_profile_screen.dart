@@ -24,7 +24,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   late String _selectedGender;
   bool _isSaving = false;
-
+// Fill the form with the user's current profile details.
+// Use 'Prefer not to say' if the saved gender is not one of the available options.
   @override
   void initState() {
     super.initState();
@@ -36,7 +37,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _selectedGender = _genders.contains(widget.profile.gender)
         ? widget.profile.gender
         : 'Prefer not to say';
-  }
+  }// Fill the form with the user's current profile details.
+// Default to 'Prefer not to say' if their saved gender isn't in the list.
 
   @override
   void dispose() {
@@ -183,4 +185,5 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ),
     );
   }
-}
+}// Save the edited profile and return the updated details to the previous screen.
+// If saving fails, show the error and let the user try again.

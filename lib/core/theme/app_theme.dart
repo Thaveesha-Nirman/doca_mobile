@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 
-/// Provides the  shared theme configuration
+/// Provides the shared Material 3 theme using Doca's colour tokens.
 abstract final class AppTheme {
   /// Builds the dark theme
   static ThemeData get dark {
