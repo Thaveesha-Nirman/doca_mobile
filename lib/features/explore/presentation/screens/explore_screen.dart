@@ -392,3 +392,4 @@ class _ExploreItem extends StatelessWidget {
     );
   }
 }
+/// Displays searchable health topics, community journeys, helpful discussions, and privacy-protected regional updates.
