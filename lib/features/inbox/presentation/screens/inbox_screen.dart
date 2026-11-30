@@ -15,6 +15,7 @@ import 'chat_screen.dart';
 
 enum _NotifFilter { all, requests, replies, activity, follows }
 
+/// Displays conversations, message requests, and notifications.
 class InboxScreen extends StatefulWidget {
   const InboxScreen({super.key});
 
@@ -244,6 +245,7 @@ class _InboxScreenState extends State<InboxScreen> {
     }
   }
 
+  // Refresh inbox data in the background between user interactions.
   Future<void> _silentRefresh() async {
     if (_isSilentRefreshing || _isLoading || !mounted) return;
     _isSilentRefreshing = true;
@@ -270,7 +272,7 @@ class _InboxScreenState extends State<InboxScreen> {
             : (notifRes['unreadCount'] as num?)?.toInt() ?? 0;
       });
     } catch (_) {
-      // Silent poll
+      // Leave the current inbox visible if polling fails.
     } finally {
       _isSilentRefreshing = false;
     }
@@ -1025,7 +1027,7 @@ class _InboxScreenState extends State<InboxScreen> {
     );
   }
 
-  /// Minimal, generous horizontal strip of accepted contacts (no header noise)
+  /// Shows accepted contacts in a horizontal list.
   Widget _buildConnectedPeopleStrip() {
     return SizedBox(
       height: 92,
@@ -1509,7 +1511,7 @@ class _InboxScreenState extends State<InboxScreen> {
     }
   }
 
-  /// Instagram / Threads style notification row with bold actor + inline time
+  /// Displays the notification with the actor highlighted and the time alongside it.
   Widget _buildNotificationRow(AppNotification n) {
     final isPendingReq =
         n.type == 'message_request' && n.requestStatus == 'pending';
