@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 import 'package:tflite_flutter/tflite_flutter.dart';
 
+// Holds the label, explanation, confidence, and search data for one scan.
 class AcneScanResult {
   const AcneScanResult({
     required this.gradeLabel,
@@ -200,6 +201,7 @@ class AcneClassifierService {
     return exps.map((v) => v / expSum).toList();
   }
 
+  // Release the model from memory when the classifier is disposed.
   void dispose() {
     _interpreter?.close();
     _interpreter = null;
