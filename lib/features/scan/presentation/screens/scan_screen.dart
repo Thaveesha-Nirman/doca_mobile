@@ -1,11 +1,111 @@
+import 'dart:typed_data';
+
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../data/acne_grading_model.dart';
 
-class ScanScreen extends StatelessWidget {
+class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key});
+
+  @override
+  State<ScanScreen> createState() => _ScanScreenState();
+}
+
+class _ScanScreenState extends State<ScanScreen> {
+  final ImagePicker _imagePicker = ImagePicker();
+  final AcneGradingModel _acneGradingModel = AcneGradingModel();
+
+  Uint8List? _selectedImageBytes;
+  List<double>? _gradeScores;
+  bool _isAnalyzing = false;
+  String? _scanError;
+
+  @override
+  void dispose() {
+    _acneGradingModel.close();
+    super.dispose();
+  }
+
+  Future<void> _pickAndAnalyze(ImageSource source) async {
+    if (_isAnalyzing) return;
+
+    setState(() {
+      _isAnalyzing = true;
+      _scanError = null;
+    });
+
+    try {
+      final pickedImage = await _imagePicker.pickImage(source: source);
+      if (pickedImage == null) return;
+
+      final imageBytes = await pickedImage.readAsBytes();
+      if (!mounted) return;
+
+      setState(() {
+        _selectedImageBytes = imageBytes;
+        _gradeScores = null;
+      });
+
+      await _acneGradingModel.load();
+      final scores = _acneGradingModel.predict(imageBytes);
+      if (!mounted) return;
+
+      setState(() => _gradeScores = scores);
+    } catch (error) {
+      debugPrint('Acne model inference failed: $error');
+      if (mounted) {
+        setState(() {
+          _scanError =
+              'Could not analyze this image. Please try another photo.';
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _isAnalyzing = false);
+    }
+  }
+
+  Widget _buildGradeResult() {
+    final scores = _gradeScores;
+    if (scores == null || scores.isEmpty) return const SizedBox.shrink();
+
+    var predictedGrade = 0;
+    for (var index = 1; index < scores.length; index++) {
+      if (scores[index] > scores[predictedGrade]) predictedGrade = index;
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            'Model estimate: Grade $predictedGrade',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'This is an AI estimate, not a diagnosis. Seek professional medical '
+            'advice for health concerns.',
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: AppColors.textSecondary, height: 1.4),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,9 +125,27 @@ class ScanScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.lg),
             const _MedicalSafetyNotice(),
             const SizedBox(height: AppSpacing.lg),
-            const _ScanPreview(),
+            _ScanPreview(imageBytes: _selectedImageBytes),
             const SizedBox(height: AppSpacing.lg),
             _buildScanActions(),
+            if (_isAnalyzing) ...<Widget>[
+              const SizedBox(height: AppSpacing.md),
+              const LinearProgressIndicator(),
+              const SizedBox(height: AppSpacing.sm),
+              const Text('Analyzing image…'),
+            ],
+            if (_scanError != null) ...<Widget>[
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                _scanError!,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: AppColors.warning),
+              ),
+            ],
+            if (_gradeScores != null) ...<Widget>[
+              const SizedBox(height: AppSpacing.md),
+              _buildGradeResult(),
+            ],
             const SizedBox(height: AppSpacing.lg),
             const _PrivacyCard(),
             const SizedBox(height: AppSpacing.xxl),
@@ -104,7 +222,7 @@ class ScanScreen extends StatelessWidget {
     );
   }
 
-  // Shows camera and gallery actions; their handlers currently log requests only
+  // Keeps the existing scanner buttons and connects their actions.
   Widget _buildScanActions() {
     return Column(
       children: <Widget>[
@@ -112,9 +230,9 @@ class ScanScreen extends StatelessWidget {
           width: double.infinity,
           height: 52,
           child: FilledButton.icon(
-            onPressed: () {
-              debugPrint('Scan: camera requested');
-            },
+            onPressed: _isAnalyzing
+                ? null
+                : () => _pickAndAnalyze(ImageSource.camera),
             icon: const Icon(Icons.camera_alt_outlined),
             label: const Text('Open camera'),
           ),
@@ -124,9 +242,9 @@ class ScanScreen extends StatelessWidget {
           width: double.infinity,
           height: 52,
           child: OutlinedButton.icon(
-            onPressed: () {
-              debugPrint('Scan: private image upload requested');
-            },
+            onPressed: _isAnalyzing
+                ? null
+                : () => _pickAndAnalyze(ImageSource.gallery),
             icon: const Icon(Icons.photo_library_outlined),
             label: const Text('Choose from device'),
           ),
@@ -172,7 +290,9 @@ class _MedicalSafetyNotice extends StatelessWidget {
 }
 
 class _ScanPreview extends StatelessWidget {
-  const _ScanPreview();
+  const _ScanPreview({this.imageBytes});
+
+  final Uint8List? imageBytes;
 
   @override
   Widget build(BuildContext context) {
@@ -187,6 +307,13 @@ class _ScanPreview extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: <Widget>[
+            if (imageBytes != null)
+              Positioned.fill(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
+                  child: Image.memory(imageBytes!, fit: BoxFit.cover),
+                ),
+              ),
             Container(
               margin: const EdgeInsets.all(AppSpacing.xxl),
               decoration: BoxDecoration(
@@ -197,39 +324,40 @@ class _ScanPreview extends StatelessWidget {
                 ),
               ),
             ),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.primary.withValues(alpha: 0.14),
+            if (imageBytes == null)
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.primary.withValues(alpha: 0.14),
+                    ),
+                    child: const Icon(
+                      Icons.center_focus_strong_rounded,
+                      color: AppColors.primary,
+                      size: 32,
+                    ),
                   ),
-                  child: const Icon(
-                    Icons.center_focus_strong_rounded,
-                    color: AppColors.primary,
-                    size: 32,
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    'Position the area inside the guide',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  'Position the area inside the guide',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w600,
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'Use clear, even lighting',
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: AppColors.textSecondary),
                   ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Use clear, even lighting',
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: AppColors.textSecondary),
-                ),
-              ],
-            ),
+                ],
+              ),
             Positioned(
               left: AppSpacing.md,
               right: AppSpacing.md,
