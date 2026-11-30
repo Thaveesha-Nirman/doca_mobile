@@ -22,7 +22,7 @@ Future<void> main() async {
 
   // Preload Liquid Glass shaders asynchronously before Frame 1
   await LiquidGlassWidgets.initialize();
-
+/// Initializes Flutter, Firebase, notifications, and app-wide services before launching the application.
   runApp(
     LiquidGlassWidgets.wrap(
       adaptiveQuality: false,
@@ -32,4 +32,4 @@ Future<void> main() async {
       child: const DocaApp(),
     ),
   );
-}
+}/// Initializes Firebase, push notifications, and Liquid Glass before launching the configured Doca application.
