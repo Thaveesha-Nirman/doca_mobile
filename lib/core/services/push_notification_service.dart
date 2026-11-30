@@ -25,6 +25,7 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   }
 }
 
+/// Manages mobile push notifications, notification taps, and Firebase device tokens.
 class PushNotificationService {
   PushNotificationService._();
   static final PushNotificationService instance = PushNotificationService._();
@@ -42,6 +43,7 @@ class PushNotificationService {
   /// Fired when the user taps a notification in the phone's notification tray.
   void Function(Map<String, dynamic> data)? onNotificationTapped;
 
+  /// Sets up local notifications, requests permissions, and listens for Firebase messages and notification taps.
   Future<void> initialize() async {
     if (_initialized || kIsWeb) return;
     _initialized = true;
@@ -166,6 +168,7 @@ class PushNotificationService {
     }
   }
 
+  /// Registers this device's Firebase messaging token with the backend.
   Future<void> registerTokenWithBackend() async {
     if (kIsWeb) return;
     try {
@@ -181,6 +184,7 @@ class PushNotificationService {
     }
   }
 
+/// Clears displayed notifications and attempts to remove the device token from the backend during logout.
 Future<void> unregisterToken() async {
     _pendingTapData = null;
     if (kIsWeb) return;
