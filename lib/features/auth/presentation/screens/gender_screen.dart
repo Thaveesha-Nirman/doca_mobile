@@ -89,4 +89,4 @@ class _GenderScreenState extends State<GenderScreen> {
       ),
     );
   }
-}
+}/// Allows the user to select an optional gender before entering the main app.
