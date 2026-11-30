@@ -33,3 +33,5 @@ abstract final class AppColors {
   static const error = Color(0xFFE5484D);
   static const warning = Color(0xFFF59E0B);
 }
+/// Defines the shared brand, surface, typography, and semantic colors used
+/// throughout the app.
