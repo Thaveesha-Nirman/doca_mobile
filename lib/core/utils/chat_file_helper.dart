@@ -7,4 +7,4 @@ Future<String?> openDocumentBytes({
   required String fileName,
 }) async {
   return 'Open "$fileName" on the Android app to view PDF/document attachments.';
-}
+}/// Provides fallback file-reading and document-opening behavior for unsupported platforms.
