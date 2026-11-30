@@ -15,6 +15,7 @@ import '../../../../core/utils/chat_file_helper.dart';
 import '../../../auth/presentation/screens/public_profile_screen.dart';
 import '../../../home/presentation/widgets/full_screen_photo_viewer.dart';
 
+/// Displays a conversation and its message composer.
 class ChatScreen extends StatefulWidget {
   const ChatScreen({
     required this.conversationId,
@@ -106,6 +107,7 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
+  // Check for message updates while the conversation is open.
   Future<void> _pollMessages() async {
     if (_isPolling || _isLoading || _isSending || !mounted) return;
     _isPolling = true;
@@ -128,7 +130,7 @@ class _ChatScreenState extends State<ChatScreen> {
         }
       }
     } catch (_) {
-      // Silent poll failure — never spam snackbars
+      // Keep the current messages visible if a background refresh fails.
     } finally {
       _isPolling = false;
     }
@@ -138,7 +140,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final text = _messageController.text.trim();
     if (_isSending) return;
 
-    // 1. Save edit mode
+    // Save changes to the message being edited.
     if (_editingMessage != null) {
       final target = _editingMessage!;
       if (text.isEmpty && target.attachment == null) {
@@ -172,7 +174,7 @@ class _ChatScreenState extends State<ChatScreen> {
       return;
     }
 
-    // 2. Send new message (text and/or photo/PDF attachment)
+    // Send the draft text, the selected attachment, or both.
     final attachment = _pendingAttachment;
     if (text.isEmpty && attachment == null) return;
 
