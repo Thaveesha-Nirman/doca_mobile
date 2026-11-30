@@ -1,3 +1,4 @@
+// Post card widget with image and sensitive content handling.
 import 'dart:convert';
 import 'dart:typed_data';
 
