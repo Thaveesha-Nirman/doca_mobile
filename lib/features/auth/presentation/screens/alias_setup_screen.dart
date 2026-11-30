@@ -16,6 +16,10 @@ import '../widgets/auth_assets.dart';
 enum OnboardingStep { alias, demographics }
 
 enum _WheelColumn { month, day, year }
+/// Guides the user through alias creation and demographic setup.
+///
+/// Provides animated transitions, birthday and gender selection, validation,
+/// haptic feedback, and submission of the completed onboarding profile.
 
 class AliasSetupScreen extends StatefulWidget {
   const AliasSetupScreen({
@@ -23,6 +27,7 @@ class AliasSetupScreen extends StatefulWidget {
     this.initialStep = OnboardingStep.alias,
     this.initialAlias,
   });
+/// Identifies the active stage of the onboarding flow.
 
   final OnboardingStep initialStep;
   final String? initialAlias;
