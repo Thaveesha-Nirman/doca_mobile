@@ -7,4 +7,4 @@ void main() {
 
     expect(find.text('Doca'), findsOneWidget);
   });
-}
+}/// Verifies that the Doca app launches and displays its title.
